@@ -134,6 +134,17 @@
     .card{padding:16px 14px;}
     .radio-row{gap:12px;}
   }
+  /* LinkedIn export change notice (Nov 2026) */
+  .li-notice{background:#fff8e6;border:1px solid #f0c75e;border-left:6px solid #e5a100;border-radius:10px;padding:18px 22px;margin:0 0 26px;color:var(--text);line-height:1.55;}
+  .li-notice h3{margin:0 0 2px;font-size:17px;color:var(--navy);}
+  .li-notice .li-date{display:block;font-size:12px;color:#7a6320;margin:0 0 10px;}
+  .li-notice h4{margin:14px 0 4px;font-size:14px;color:var(--navy);}
+  .li-notice p{margin:0 0 8px;font-size:14px;color:var(--text);}
+  .li-notice ol,.li-notice ul{margin:0 0 8px;padding-left:20px;font-size:14px;}
+  .li-notice li{margin:0 0 4px;}
+  .li-notice a{color:var(--blue);font-weight:600;}
+  .li-alert{background:#fff8e6;border-bottom:1px solid #f0c75e;color:var(--text);text-align:center;font-size:14px;padding:10px 16px;}
+  .li-alert a{color:var(--blue);font-weight:600;}
 </style>
 </head>
 <body>
@@ -142,6 +153,9 @@
   <h1>Target Company Research Prompt Builder</h1>
   <p>Fill in what you know once — Section 1 builds the detailed company pull (full research tracker), Section 2 builds an optional wide-net bulk pull, Section 3 maps your target companies to your LinkedIn connections (and, optionally, your message history with them), Section 4 finds named department contacts via web search. v5</p>
 </header>
+
+<!-- LinkedIn export change alert (added Nov 21, 2026). Remove once Section 3 is updated. -->
+<div class="li-alert" role="note">&#9888; <b>LinkedIn is changing its data export in December 2026.</b> Download your export now to keep using Section 3. <a href="#li-notice">Read the details &darr;</a></div>
 
 <div class="row">
   <div class="col">
@@ -407,6 +421,31 @@
   <div class="col">
     <div class="card">
       <h2>Section 3 (optional) — LinkedIn Contact Enrichment</h2>
+      <!-- LinkedIn export change notice (added Nov 21, 2026). Remove or replace once Section 3 is updated. -->
+      <div class="li-notice" id="li-notice" role="note">
+        <h3>&#9888; Heads up: LinkedIn is changing its data export. Download yours now.</h3>
+        <span class="li-date">Posted November 21, 2026</span>
+        <p>LinkedIn has posted a notice on its data download page: <b>starting in December 2026, the Connections file in your data export will no longer include your connections' email addresses, current companies or job titles.</b> An export you've already downloaded keeps all of its data, so request yours before the change takes effect.</p>
+        <h4>How to download it</h4>
+      <ol>
+        <li>On LinkedIn, click <b>Me</b> &rarr; <b>Settings &amp; Privacy</b> &rarr; <b>Data privacy</b> &rarr; <b>Get a copy of your data</b>.</li>
+        <li>Choose the <b>larger data archive</b> that includes connections. That one also includes your messages.</li>
+        <li>Click <b>Request archive</b>. LinkedIn emails you a download link. The connections part usually arrives first, and the rest follows later.</li>
+        <li>Keep both <b>Connections.csv</b> and <b>messages.csv</b>, in a folder with the date in its name (for example <i>LinkedIn_Export_2026-11-21</i>).</li>
+      </ol>
+        <h4>What's affected in this section</h4>
+        <p>This section finds your connections at each target company by matching against the Company column in Connections.csv. Without each connection's company and job title, an export made after the change can't fill in:</p>
+        <ul>
+          <li>Which of your connections work at each target company (the Contact Matches tab)</li>
+          <li>Per-company match counts on the Summary tab</li>
+          <li>Contact titles, Current or Former labels and Match Confidence</li>
+          <li>Message history broken down by target company. Messages are linked by profile URL, but they can't be tied to a company without the Company column.</li>
+        </ul>
+        <h4>What's not affected</h4>
+        <p>Sections 1, 2 and 4 on this page and every other JobRadar tool. None of them use your LinkedIn export. Losing email addresses doesn't matter here, because this section never used them.</p>
+        <h4>What happens next</h4>
+        <p>Once LinkedIn's change goes live, I'll review the new export and update this section to match. Until then, it works as it does today. After the change, run it with an export you downloaded <b>before</b> the change for full results.</p>
+      </div>
       <p class="hint">This is a separate, focused prompt for cross-referencing your LinkedIn data export against your Top Targeted Companies to surface warm introduction paths. It always maps your target companies to your <strong>connections</strong> (Connections.csv). If you also attach your <strong>messages</strong> (messages.csv), it adds your conversation history with each of those connections, so you can see who you've already talked to, who's waiting on you, and who you've never contacted. Works best with <strong>25 or fewer companies</strong>: the more companies you list, the more Claude has to fuzzy-match against for every single contact, which slows down the processing and can hurt match quality.</p>
       <p class="hint">Run it separately from the Target Company Prompt Builder above: run that tool first, then paste your Top 25 companies below to build this prompt. Download the .txt, then paste that prompt into Claude and attach your LinkedIn export file(s) to the same message. There's no need to upload or paste the CSVs here — this tool never touches the actual files.</p>
       <div class="field">
