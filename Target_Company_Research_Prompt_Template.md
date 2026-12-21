@@ -57,7 +57,7 @@ Copy everything below into a new Claude chat. Fill in the fields at the top, del
 **Add a Job Post Finder tab?** *(simpler companion tab: just Company Name and the full Suggested Job Title Keywords cell, no formulas or links — for pasting into whatever job board you actually want to use)*
 `[Yes / No — default Yes if left blank]`
 
-**Add an Outreach Contacts tab?** *(Company, Key Contacts / Priority Titles, Warm Introduction Path, and Category side by side — formatted for pasting into the companion Outreach Message Builder tool's bulk-paste box)*
+**Add an Outreach Contacts tab?** *(Company, Contact Name, Title, then Warm Introduction Path and Category — columns A–C paste into the companion Outreach Message Builder tool)*
 `[Yes / No — default Yes if left blank]`
 
 **Add an Industry Events & Forums tab?** *(real, upcoming conferences and trade shows relevant to your industry/purpose — one row per event, not per company; the Relevant To field reuses your Category column)*
@@ -96,12 +96,27 @@ I want you to research target companies and build a formatted Excel tracker (.xl
 
 ### Step 1 — How to discover new companies (only relevant if Discovery scope is "Find new companies")
 
-Do NOT rely on NAICS codes as the search mechanism — a code alone is far too broad to use as a filter (it would return any IT/consulting business in North America), and there is no bulk, robots-allowed public source that returns "every company under code X" (SAM.gov's search blocks automated access; Census.gov has no company directory, only code definitions). Instead, discover companies via:
+Use every source below that applies, not just the first few. More independent sources means a better list. If I attached company list files (CareerOneStop, Data Axle, SBA Small Business Search, OSHA 300A, DOL LCA, SAM.gov or other), read them with code and match on NAICS code, keywords and location.
 
-1. **Competitor/alternative cascade** — for each company I named above, search "[company] competitors" and "[company] alternatives," and repeat outward for companies you find this way too.
-2. **Analyst & category sources** — Gartner Magic Quadrant / Forrester Wave entries, G2/Capterra category pages, or equivalent category-leader lists relevant to this space.
-3. **Conference exhibitor/sponsor lists** — relevant industry conferences and trade shows often publish exhibitor or sponsor lists, a strong signal for "real company actively in this space."
-4. **Live job-posting search** — searching for the kind of role tied to my industry/purpose surfaces companies actively hiring in this space.
+A. Market sources, where the best-fit names usually come from:
+  1. Competitor cascade — search "[company] competitors" and "[company] alternatives" for each company I named, then repeat for the strong new ones.
+  2. Analyst and category lists — Gartner, Forrester, IDC, Frost & Sullivan, G2, Capterra, or this industry's own equivalents.
+  3. Event exhibitor, sponsor and speaker lists — conferences and trade shows in this field.
+  4. Live job postings — search for the kind of role or work I describe. This finds employers and gives a real hiring signal.
+  5. Association and standards-body member directories — trade groups, professional societies, certification bodies.
+  6. Partner directories — the "find a partner" pages of the main vendors in this field list the consultancies and integrators that deliver the work.
+  7. Growth, funding and deal news — Inc. 5000, Deloitte Technology Fast 500, regional "fastest growing" and "best places to work" lists, recent funding rounds and acquisitions.
+  8. Public company filings — the Competition section of a 10-K names rivals in the company's own words.
+B. Government and NAICS sources, which catch smaller and private firms the market sources miss:
+  First settle on 2 to 5 NAICS codes (2022 version) for my industry. Tell me which phrase led to each.
+  9. Live USAspending.gov query — only if your code environment can reach api.usaspending.gov. Try once; if it is refused, note that and move on. No key is needed. POST to https://api.usaspending.gov/api/v2/search/spending_by_category/recipient/ with JSON like {"filters":{"naics_codes":["541512"],"keywords":["phrase from my field"],"award_type_codes":["A","B","C","D"],"time_period":[{"start_date":"YYYY-MM-DD","end_date":"YYYY-MM-DD"}]},"limit":50,"page":1}. Always include keywords, or the results are just the largest contractors.
+  10. Government sources you can find by web search — GSA Schedule contract holders for a matching category, SBIR/STTR award winners, and state, city, utility or port contract award notices. Many government sites refuse automated reading. If one does, say so and move on.
+C. Decide what to keep:
+  - A NAICS match alone never qualifies a company. Keep a company from part B only if its own website, a contract description or a job posting shows it does this kind of work.
+  - Turn legal names into the name people use ("ACCENTURE FEDERAL SERVICES LLC" is Accenture), merge subsidiaries with the parent unless they hire separately, and skip joint ventures that exist only to hold a contract.
+  - A company found through several independent sources is a stronger candidate. Record every source that surfaced it.
+  - Aim for a mix of large, mid-size and small firms rather than only the famous names.
+  - SAM.gov's own search needs a login or key, so don't claim to have searched it unless I attached a list from it. Never ask me to paste an API key into this chat.
 
 If discovery scope is "Just enrich," skip this step entirely and only use the companies I named directly.
 
@@ -144,14 +159,17 @@ For every company gathered above, research and build a formatted Excel tracker (
 29. **Status** — leave blank (I will fill in: Not Started / Researching / Contacted / In Progress / Closed)
 30. **Next Action** — leave blank
 31. **Date Researched** — today's date
+32. **Found Via** — every source that surfaced this company
+33. **Government & Filing Data** — hard facts from government sources or attached files, each with source and year. Blank if nothing was found
+34. **Layoff Check** — reported layoffs or a WARN notice in the last 12 months, with date and link. "None found" if you searched, "Not checked" if you didn't
 
 *(If M&A columns were requested, also add:)*
 
-32. **Ownership Type** — founder-owned, PE-backed, public, subsidiary
-33. **Recent M&A Activity**
-34. **Signals** — sale/succession signals (if I'm looking for acquisition targets) or acquisition-appetite signals (if I'm looking for acquirers)
-35. **Estimated Deal Size Fit**
-36. **M&A Role Fit** — Likely Acquisition Target / Likely Acquirer / Could Be Either / Unclear
+35. **Ownership Type** — founder-owned, PE-backed, public, subsidiary
+36. **Recent M&A Activity**
+37. **Signals** — sale/succession signals (if I'm looking for acquisition targets) or acquisition-appetite signals (if I'm looking for acquirers)
+38. **Estimated Deal Size Fit**
+39. **M&A Role Fit** — Likely Acquisition Target / Likely Acquirer / Could Be Either / Unclear
 
 ### Step 4 — Two-tier output (only if I said Yes to "Use a two-tier target list?" above, AND Discovery scope is "Find new companies")
 
@@ -169,6 +187,7 @@ If both conditions are met: rank the full discovered pool against my stated purp
 8. Opportunity Fit — High/Medium/Low only, no rationale needed
 9. Category — same grouping logic as Tier 1
 10. Source URL
+11. Found Via
 
 Put Tier 1 in a tab named "Tier 1 - Priority Targets" and Tier 2 in a separate tab named "Tier 2 - Extended List" (plain data, autofilter fine, but skip the rating-color gradient and Suggested Priority Rank formula since Tier 2 doesn't have the underlying rating columns). Any tabs below that pull from "the main tracker" should pull from Tier 1 only.
 
@@ -176,7 +195,7 @@ Put Tier 1 in a tab named "Tier 1 - Priority Targets" and Tier 2 in a separate t
 
 Apply all of the following to the Excel file:
 - Color-code these five rating columns using a 5-step gradient keyed to the leading word of each cell: Growth / Revenue Signal, Hiring Signal, Recent Hiring Trends, Opportunity Relevance, Opportunity Fit. Very High = darker green (A9D8A9), High = green (C6E8C6), Medium-High = yellow-green (E2EFC0), Medium = yellow (FFF2B2), Low-Medium = orange (FBDCB8), Low = red (F4C7C3).
-- Add a "Suggested Priority Rank (1-25)" column positioned immediately next to the blank Priority Score column. Compute it per company: convert each rating word to points (Very High=5, High=4, Medium-High=3.5, Medium=3, Low-Medium=2, Low=1), then score = (Opportunity Fit points x 2) + (Opportunity Relevance points x 2) + average(Growth/Revenue Signal points, Hiring Signal points, Recent Hiring Trends points). Round to 1 decimal. Color this column using the same gradient, bucketed by score: ≥22 Very High, ≥18 High, ≥14 Medium-High, ≥10 Medium, ≥7 Low-Medium, else Low. Add a cell comment on this column's header noting it's a mechanical starting point, not a replacement for my own judgment.
+- Add a "Suggested Priority Rank (1 = top priority)" column positioned immediately next to the blank Priority Score column. First compute an underlying score per company, used only as a sort key, never displayed: convert each rating word to points (Very High=5, High=4, Medium-High=3.5, Medium=3, Low-Medium=2, Low=1), then score = (Opportunity Fit points x 2) + (Opportunity Relevance points x 2) + average(Growth/Revenue Signal points, Hiring Signal points, Recent Hiring Trends points). Sort every company by that score, highest first, breaking any ties by Opportunity Fit (Very High > High > Medium-High > Medium > Low-Medium > Low) and then alphabetically by Company name. Assign whole-number ranks in that order starting at 1 for the single best-fit company, with no ties and no decimals, through however many companies are in this list. The cell shows only the rank number — never the underlying score. Color this column using the same gradient, bucketed by position in the ranked list rather than by score: the top fifth of companies get Very High, the next fifth High, the next fifth Medium-High, the next fifth Medium, and the rest Low. Add a cell comment on this column's header noting it's a mechanical ranking based on the formula above, not a replacement for my own judgment, and that I should compare it against my own Priority Score.
 - Hyperlink the Website and Careers Page columns so each cell links to that company's actual site/careers page. Leave Source URL as plain text.
 - Add autofilter on the header row. Freeze both the header row and the Company column.
 - Lightly shade alternating data rows (zebra striping), without overriding the rating-column colors above.
@@ -207,7 +226,7 @@ Add a "Job Post Finder" tab — plain reference data, not links or formulas. Exa
 
 ### Step 6b — Outreach Contacts tab (skip if I said "No" above)
 
-Add an "Outreach Contacts" tab — plain reference data, not links or formulas, feeding a separate companion tool (Outreach Message Builder). Exactly four columns, in this exact order: Company, Key Contacts / Priority Titles, Warm Introduction Path, Category. One row per company, same order as the main tracker. These four columns aren't adjacent on the main sheet, so this tab exists purely to put them side by side for a clean copy-paste.
+Add an "Outreach Contacts" tab — plain data, feeding a separate tool (Outreach Message Builder). Five columns, in this exact order: Company, Contact Name (a named person, or blank), Title, Warm Introduction Path, Category. One row per person. I paste columns A–C, so keep those three exactly as listed.
 
 ### Step 7 — Industry Events & Forums tab (skip if I said "No" above)
 
@@ -231,45 +250,64 @@ Format the result as a clean, formatted Excel workbook with a header row, sensib
 
 ## Section 3 (separate, optional) — LinkedIn Contact Enrichment
 
-This is a genuinely separate follow-up prompt — run it after you already have a tracker and a shortlist, not alongside the request above. Fill in and copy separately. It maps your target companies to your LinkedIn connections and, if you attach your messages too, your conversation history with each of them.
+Run this after you have a shortlist, in its own chat, with Code execution and file creation on. Since December 20, 2026, LinkedIn's Connections.csv no longer includes company, title or email. An older export is still the best source, so attach it if you have one. The web form builds this prompt for you and adds LinkedIn search links, so use it if you can.
 
-**Your target companies** *(one per line, 25 or fewer recommended — the easiest source is the Company column from a tracker built above)*
-`[Company name(s), one per line]`
-
-**Which LinkedIn files will you attach?** *(from LinkedIn → Me → Settings & Privacy → Data privacy → Get a copy of your data; unzip the archive LinkedIn emails you)*
-`[Connections + Messages (Connections.csv and messages.csv) — default / Connections only (Connections.csv)]`
-
-Use **Prompt A** for Connections + Messages (4-tab workbook: Summary, Contact Matches, Target Connections, Messages) or **Prompt B** for Connections only (Summary and Contact Matches). Attach the file(s) to the same message as the prompt, in a Claude chat with Code execution and file creation enabled.
-
-### PROMPT A — Connections + Messages (send as-is, with Connections.csv and messages.csv attached)
+Fill in the parts in brackets, delete lines about files you aren't attaching, and attach your files to the same message.
 
 ```
-Please execute this task directly — match now and build the workbook, rather than describing your plan first or asking permission. If you can't read Connections.csv, say so plainly and stop rather than guessing at contacts.
+Please execute this task directly — match now and build the workbook, rather than describing your plan first or asking permission. If you can't read Connections.csv, say so plainly, then continue with the people I listed below.
 
 Files attached to this message (from my LinkedIn data export): Connections.csv (my connections) and messages.csv (my LinkedIn message history).
+Connections.csv format: both an old-format file (with Company and Position) and a newer one (without them). Check the header yourself and trust the file over this line.
+Other files attached: Recommendations_Received.csv and Recommendations_Given.csv; Endorsement_Received_Info.csv and Endorsement_Given_Info.csv; Invitations.csv; Positions.csv and Education.csv (my own history); Job Applications.csv and Saved Jobs.csv; Company Follows.csv; Address book export (LinkedIn, Google or Outlook); My list of who works where
+Role or function I'm targeting: [role or function you want]
 
 Cross-reference my attached LinkedIn Connections.csv against this list of target companies, to help me find warm introduction paths:
 
-*(list your target companies here, one per line)*
+- [target company, one per line]
 
-Reading the files:
-- LinkedIn's Connections.csv usually starts with a few "Notes:" lines before the real header row (First Name, Last Name, URL, Email Address, Company, Position, Connected On) — skip down to that header. Column names can vary slightly between exports; match them by meaning.
+People I looked up on LinkedIn myself (Company | Name | Title | degree | mutual connection; later fields may be missing):
+* [Company | Name | Title | 1st or 2nd | mutual connection]
+
+Background you need: on December 20, 2026 LinkedIn removed Company, Position and Email Address from the Connections export. A new-format file can't say where anyone works, so the employer has to come from other evidence.
+
+Reading the files (use code for all of this; don't read large files by eye):
+- Connections.csv usually starts with a few "Notes:" lines before the real header row. Old header: First Name, Last Name, URL, Email Address, Company, Position, Connected On. New header: First Name, Last Name, URL, Connected On. Column names vary slightly between exports; match them by meaning.
+- Join the two Connections files on profile URL (lowercase, drop any trailing slash or query string). Take Company and Position from the old file, and keep people who appear in only one file.
 - messages.csv has one row per message (CONVERSATION ID, CONVERSATION TITLE, FROM, SENDER PROFILE URL, TO, RECIPIENT PROFILE URLS, DATE, SUBJECT, CONTENT, FOLDER). RECIPIENT PROFILE URLS can hold several comma-separated URLs (group conversations).
-- This is a large-file task — use code to read, match, and build the workbook rather than reading the files by eye.
+- For the other files, read the header row and match columns by meaning. If a file is missing or empty, note it and carry on.
+- Join people on profile URL wherever both files have one. Fall back to full name only when the name is unique in Connections.csv, and say so in Match Note.
+
+Working out where each person works — use the best evidence available, in this order:
+1. the people I listed above and my attached list of who works where. I checked these myself. High confidence.
+2. Company and Position in an old-format Connections.csv. High for a plain match, Medium for a clear variant. Evidence date = the latest "Connected On" date in that file, unless the file name gives an export date.
+3. company or title in the recommendations files, or company or title in my address book. Medium at most, because it may be out of date.
+4. The person's own words in a message or an invitation note, such as a signature or "I lead OT services at Acme". Low if older than 12 months, otherwise Medium. Quote the few words you relied on in Match Note. A message that only mentions a company is not evidence that the sender works there.
+Never infer an employer from a name, a profile URL or your own memory, and don't look individuals up on the web for this task. If nothing shows where someone works, leave them unplaced.
 
 Matching rules:
-- For each target company, find connections whose Company field matches it — including a clear variant (subsidiary, regional entity, former name, common abbreviation, parent/holding company). Match short names like "EY", "ABB", or "IBM" as whole words only, so they don't hit inside other words.
-- Current or Former: LinkedIn's export only lists each connection's current employer. Mark someone Former only when the data itself says so (e.g. Company reads "Ex EY", or Position says "Retired" or "Former"); otherwise Current. A former employee can still be a useful warm intro, but it's a different kind of connection than someone there now, so don't blend the two.
-- Match Confidence: High (the Company field names the target, or a regional entity of it), Medium (clear variant — subsidiary, affiliate, parent, acquired company — or a former employee), or Low (plausible but uncertain, e.g. a similar name or ambiguous abbreviation).
-- Only use what's actually in the files I attached — don't fabricate a contact, and don't guess someone into a company they aren't actually listed against.
+- Match each target company including clear variants (subsidiary, regional entity, former name, common abbreviation, parent company). Match short names like "EY", "ABB" or "IBM" as whole words only.
+- Current or Former: Former only when the evidence says so (for example "Ex EY" or "Retired"). If the evidence is more than 12 months old, write "Current (verify)".
+- Match Confidence: High (evidence names the target or a regional entity), Medium (clear variant, former employee, or a second-hand source), Low (plausible but uncertain).
+- Only use what's in the files and list I gave you. Don't fabricate a contact.
+
+Warmth score (0-10, for each matched contact), so I know who to contact first. Add the points that apply, cap at 10, and list them in Warmth Reason:
+- We've both written messages: +3. Only they have written: +2. Any message in the last 12 months: +1.
+- A recommendation in either direction: +3.
+- An endorsement in either direction: +1.
+- Shared history: +2 if evidence shows we had the same employer or school. If we only connected while I worked somewhere, write "Connected during my time at X" in Shared History and add +1; that's a hint, not proof.
+- An invitation with a personal note: +1.
+- 1st-degree connection: +1. The score measures the relationship, not how senior the person is.
 
 Build a formatted Excel workbook (.xlsx) with these tabs, in this order:
 
-1. "Summary" — one row per target company, in my list order. Columns: Target Company, Contacts Matched, Current, Former, High Confidence, Medium Confidence, Low Confidence, Connections Messaged, Your Move, Awaiting Reply, Never Messaged, Total Messages, Last Message. Use live COUNTIFS/SUMIFS formulas that point at the other tabs (not typed-in numbers), and add a TOTAL row. Below the table, add a few short notes on how matching worked and the date range the message export covers. "Your Move" counts the "Your move" and "They reached out" statuses; "Awaiting Reply" counts the "Awaiting their reply" and "You reached out" statuses (see tab 3).
+1. "Summary" — one row per target company, in my list order. Columns: Target Company, Contacts Matched, Current, Former, High Confidence, Medium Confidence, Low Confidence, Warmest Contact, Top Warmth, Connections Messaged, Your Move, Awaiting Reply, Never Messaged, Total Messages, Last Message, Applications, Last Applied, Saved Jobs, I Follow Them, Best Next Step. Use live formulas (COUNTIFS, SUMIFS, MAXIFS) pointing at the other tabs for the counts, and add a TOTAL row. "Current" includes "Current (verify)". Best Next Step is one short sentence, such as "Reply to Jane Smith" or "No contacts yet: run the 2nd-degree search". "Your Move" counts the "Your move" and "They reached out" statuses; "Awaiting Reply" counts the "Awaiting their reply" and "You reached out" statuses. Below the table, note which files you used, their dates, how many connections have a known employer and how many don't.
 
-2. "Contact Matches" — target companies mapped to my connections. Exactly these columns, in this order: Company, Matched Contact Name, Contact's Title, Contact's LinkedIn Profile URL, Current or Former, Match Confidence, Company as Listed in CSV, Match Note. One row per matched contact, grouped by company in my list order (High before Medium before Low, then by name). If a target company has no matching contact, still include one row for it with "No match found" in Matched Contact Name and "No contact in the CSV lists this company" in Match Note, so I can see coverage across my full list. Use Match Note to explain anything that isn't a plain exact match (subsidiary, regional entity, parent company, "Ex" employer, etc.).
+2. "Contact Matches" — columns in this order: Company, Matched Contact Name, Contact's Title, Contact's LinkedIn Profile URL, Current or Former, Match Confidence, Company as Listed in Source, Evidence Source, Evidence Date, Warmth, Warmth Reason, Role Relevance, Shared History, Match Note. Group by company in my list order, warmest first. Role Relevance is one of: Likely hiring manager, Same function, Recruiter / HR, Executive, Other, Unknown (no title) — judged against "[role or function you want]". If a target company has no match, include one row with "No match found". 2nd-degree people don't belong here; they go in Intro Paths.
 
-3. "Target Connections" — one row per matched contact with their message history rolled up. Columns: Target Company, Name, Position, Company (LinkedIn), Connected On, Email, Profile URL, Conversations, Msgs Sent, Msgs Received, First Message, Last Message, Last From, Status, Last Message Preview (first ~300 characters), Match Note. Within each company, sort by most recent message first. Status is exactly one of:
+3. "Outreach Msg" — current contacts with High or Medium confidence, warmest first. Columns A-C must be exactly Company, Contact Name, Title, because I paste those three into another tool (Outreach Message Builder). Then: Warmth, Message Status, Suggested Connection Type, Opening Angle. Suggested Connection Type is one of: "Direct — former employer / colleague", "Existing LinkedIn connection", "Referral from a mutual contact". Opening Angle is one factual line drawn from the evidence (a past conversation, a shared employer, a recommendation); leave it blank if there isn't one.
+
+4. "Target Connections" — one row per matched 1st-degree contact with message history rolled up. Columns: Target Company, Name, Position, Company (as evidenced), Connected On, Profile URL, Conversations, Msgs Sent, Msgs Received, First Message, Last Message, Last From, Status, Last Message Preview (first ~300 characters), Match Note. Within each company, most recent message first. Status is exactly one of:
    - "Never messaged" — no messages either way
    - "You reached out - no reply yet" — only I have sent messages
    - "They reached out - no reply from you" — only they have sent messages
@@ -277,41 +315,22 @@ Build a formatted Excel workbook (.xlsx) with these tabs, in this order:
    - "Your move - they replied last" — we've both written, and they sent the last message
    Shade the Status cell light orange for "Your move" and "They reached out", and light yellow for "Awaiting their reply" and "You reached out".
 
-4. "Messages" — every message from conversations that include a matched contact. Columns: Target Company, Connection, Date (UTC), Direction (Sent/Received), From, To, Conversation Title, Message, Folder, Conversation ID. Sort by company (my list order), then contact, then date. Cut any Message longer than 32,000 characters (Excel's cell limit).
+5. "Messages" — every message from conversations that include a matched contact. Columns: Target Company, Connection, Date (UTC), Direction (Sent/Received), From, To, Conversation Title, Message, Folder, Conversation ID. Sort by company, contact, then date. Cut any Message longer than 32,000 characters.
 
-How to link messages to connections: join on LinkedIn profile URL, not on name — compare each connection's URL against SENDER PROFILE URL and every URL in RECIPIENT PROFILE URLS (lowercase both, drop any trailing slash). My own profile is the URL that appears in nearly every conversation; treat messages from it as Sent and everything else as Received. A group conversation counts toward every matched connection in it.
+Linking messages: compare each connection's URL against SENDER PROFILE URL and every URL in RECIPIENT PROFILE URLS (lowercase, no trailing slash). My own profile is the URL that appears in nearly every conversation; messages from it are Sent, everything else is Received. A group conversation counts toward every matched connection in it. If messages.csv is missing or unreadable, don't stop: skip the messaging columns and tabs, build the rest, and tell me.
 
-If messages.csv turns out to be missing or unreadable, don't stop: still build the Summary (without the messaging columns) and Contact Matches tabs from Connections.csv alone, skip tabs 3–4, and tell me.
+6. "Intro Paths" — one row per 2nd-degree person I listed. Columns: Target Company, Who I Want to Reach, Their Title, Mutual Connection, Mutual's Warmth, Suggested Ask. Use only mutual connections I named, and find each one in Connections.csv. If I named none, write "Open their profile to see mutual connections".
 
-Formatting: bold header row with a dark fill, frozen header row, autofilter, sensible column widths, wrapped text for long cells, clickable LinkedIn profile URLs, and real Excel dates. If you can't create a file in this context, give me the Summary and Contact Matches as clearly organized tables in your reply instead. This is a standalone follow-up step; it doesn't rebuild or modify any tracker from a separate conversation.
-```
+7. "Unplaced Connections" — connections whose employer isn't known, warmest first, up to 200. Columns: Name, Profile URL, Connected On, Warmth, Warmth Reason, Company (I fill in), Title (I fill in). Shade the last two columns light yellow. I'll look these people up and attach this tab next time, so keep the column names exactly as written. If everyone has a known employer, say so in the tab.
 
-### PROMPT B — Connections only (send as-is, with Connections.csv attached)
-
-```
-Please execute this task directly — match now and build the workbook, rather than describing your plan first or asking permission. If you can't read Connections.csv, say so plainly and stop rather than guessing at contacts.
-
-File attached to this message (from my LinkedIn data export): Connections.csv (my connections) only. I'm not attaching my messages, so skip everything that depends on message history.
-
-Cross-reference my attached LinkedIn Connections.csv against this list of target companies, to help me find warm introduction paths:
-
-*(list your target companies here, one per line)*
-
-Reading the file:
-- LinkedIn's Connections.csv usually starts with a few "Notes:" lines before the real header row (First Name, Last Name, URL, Email Address, Company, Position, Connected On) — skip down to that header. Column names can vary slightly between exports; match them by meaning.
-- This is a large-file task — use code to read, match, and build the workbook rather than reading the files by eye.
-
-Matching rules:
-- For each target company, find connections whose Company field matches it — including a clear variant (subsidiary, regional entity, former name, common abbreviation, parent/holding company). Match short names like "EY", "ABB", or "IBM" as whole words only, so they don't hit inside other words.
-- Current or Former: LinkedIn's export only lists each connection's current employer. Mark someone Former only when the data itself says so (e.g. Company reads "Ex EY", or Position says "Retired" or "Former"); otherwise Current. A former employee can still be a useful warm intro, but it's a different kind of connection than someone there now, so don't blend the two.
-- Match Confidence: High (the Company field names the target, or a regional entity of it), Medium (clear variant — subsidiary, affiliate, parent, acquired company — or a former employee), or Low (plausible but uncertain, e.g. a similar name or ambiguous abbreviation).
-- Only use what's actually in the file I attached — don't fabricate a contact, and don't guess someone into a company they aren't actually listed against.
-
-Build a formatted Excel workbook (.xlsx) with these tabs, in this order:
-
-1. "Summary" — one row per target company, in my list order. Columns: Target Company, Contacts Matched, Current, Former, High Confidence, Medium Confidence, Low Confidence. Use live COUNTIFS/SUMIFS formulas that point at the other tabs (not typed-in numbers), and add a TOTAL row. Below the table, add a few short notes on how matching worked.
-
-2. "Contact Matches" — target companies mapped to my connections. Exactly these columns, in this order: Company, Matched Contact Name, Contact's Title, Contact's LinkedIn Profile URL, Current or Former, Match Confidence, Company as Listed in CSV, Match Note. One row per matched contact, grouped by company in my list order (High before Medium before Low, then by name). If a target company has no matching contact, still include one row for it with "No match found" in Matched Contact Name and "No contact in the CSV lists this company" in Match Note, so I can see coverage across my full list. Use Match Note to explain anything that isn't a plain exact match (subsidiary, regional entity, parent company, "Ex" employer, etc.).
+8. "Next Searches" — one row per target company, fewest contacts first. Columns: Target Company, Contacts Matched, 1st-Degree Search, 2nd-Degree Search, Recruiter Search. The three searches are HYPERLINK() formulas using these patterns, with the company name URL-encoded (use the short name when mine has brackets, such as EY for "EY (Ernst & Young)"):
+   1st: https://www.linkedin.com/search/results/people/?keywords=COMPANY&network=%5B%22F%22%5D&origin=FACETED_SEARCH
+   2nd: https://www.linkedin.com/search/results/people/?keywords=COMPANY%20ROLE&network=%5B%22S%22%5D&origin=FACETED_SEARCH (ROLE = a short form of the role I gave)
+   Recruiter: https://www.linkedin.com/search/results/people/?keywords=COMPANY%20recruiter&network=%5B%22F%22%2C%22S%22%5D&origin=FACETED_SEARCH
+   Note at the top of the tab that these only open a LinkedIn search, and that setting the "Current companies" filter there removes people who merely mention the company.
 
 Formatting: bold header row with a dark fill, frozen header row, autofilter, sensible column widths, wrapped text for long cells, clickable LinkedIn profile URLs, and real Excel dates. If you can't create a file in this context, give me the Summary and Contact Matches as clearly organized tables in your reply instead. This is a standalone follow-up step; it doesn't rebuild or modify any tracker from a separate conversation.
+
+In your reply, give me the three people to contact first and why, then the target companies with no contact. If most connections couldn't be placed, say that plainly and tell me which file or lookup would help most.
 ```
+

@@ -93,6 +93,7 @@
   }
   #promptText, #bulkPromptText, #enrichPromptText, #deptPromptText{
     white-space:pre-wrap;
+    overflow-wrap:anywhere;
     font-family:"SFMono-Regular",Consolas,Menlo,monospace;
     font-size:12.5px;
     background:#0f2d3d;
@@ -124,6 +125,21 @@
   .row{padding:0 24px;max-width:1400px;margin:0 auto;}
   .divider{height:1px;background:var(--border);margin:16px 0;}
 
+  .inline-row{display:flex;gap:10px;}
+  .inline-row input{flex:1;min-width:0;}
+  .check-opt{display:flex;align-items:flex-start;gap:8px;font-weight:400;font-size:13.5px;color:var(--text);line-height:1.45;margin-bottom:9px;}
+  .check-opt input{width:auto;margin-top:3px;flex:none;}
+  .check-opt a{color:var(--blue);font-weight:600;}
+  .chip-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;max-height:220px;overflow-y:auto;}
+  .chip{background:var(--tag-bg);color:var(--blue);padding:7px 11px;font-size:12.5px;text-align:left;}
+  .chip:hover{background:#d9e9f2;}
+  .chip:disabled,.btn-primary:disabled,.btn-secondary:disabled{opacity:.6;cursor:default;}
+  .link-grid{border:1px solid var(--border);border-radius:6px;padding:8px 12px;max-height:260px;overflow-y:auto;background:#fcfdfe;}
+  .link-row{display:flex;flex-wrap:wrap;gap:4px 16px;padding:6px 0;font-size:13.5px;border-bottom:1px solid var(--border);}
+  .link-row:last-child{border-bottom:none;}
+  .link-row b{flex:1 1 200px;font-weight:600;}
+  .link-row a{color:var(--blue);}
+
   @media (max-width: 860px){
     .wrap{flex-direction:column;padding:14px;gap:14px;}
     .row{padding:0 14px;}
@@ -151,11 +167,11 @@
 
 <header>
   <h1>Target Company Research Prompt Builder</h1>
-  <p>Fill in what you know once — Section 1 builds the detailed company pull (full research tracker), Section 2 builds an optional wide-net bulk pull, Section 3 maps your target companies to your LinkedIn connections (and, optionally, your message history with them), Section 4 finds named department contacts via web search. v5</p>
+  <p>Fill in what you know once — Section 1 builds the detailed company pull (full research tracker), Section 2 builds an optional wide-net bulk pull, Section 3 maps your target companies to people you know on LinkedIn, Section 4 finds named department contacts via web search. v6</p>
 </header>
 
-<!-- LinkedIn export change alert (added Nov 21, 2026). Remove once Section 3 is updated. -->
-<div class="li-alert" role="note">&#9888; <b>LinkedIn is changing its data export in December 2026.</b> Download your export now to keep using Section 3. <a href="#li-notice">Read the details &darr;</a></div>
+<!-- LinkedIn export change alert (updated for v6) -->
+<div class="li-alert" role="note"><b>LinkedIn's Connections export no longer includes companies or job titles</b> (since December 20, 2026). Section 3 has been updated for this. <a href="#li-notice">See what to do &darr;</a></div>
 
 <div class="row">
   <div class="col">
@@ -178,8 +194,8 @@
 
         <div class="field">
           <label for="naics">NAICS code(s), if known <span class="tag">optional</span></label>
-          <input type="text" id="naics" placeholder="Leave blank if unknown — Claude will look it up">
-          <p class="hint">NAICS codes in this tool are a supporting layer (up to 5 per company, for classification and per-company verification), not the main way new companies get found — a code alone is too broad to search by. New companies mainly come from competitor lookups, analyst/category lists, conference exhibitor lists, and live job postings tied to what you named above.</p>
+          <input type="text" id="naics" placeholder="e.g. 541512, 541690 — leave blank and Claude will pick">
+          <p class="hint">2 to 5 codes. Not sure? Use the lookup in Government &amp; NAICS Sources below. Codes are used to pull companies from government data and to classify every company on your list.</p>
         </div>
 
         <div class="field">
@@ -206,12 +222,71 @@
   </div>
 </div>
 
+<div class="row">
+  <div class="col">
+    <div class="card" id="sourcesCard">
+      <h2>Government &amp; NAICS Sources <span class="tag">optional</span></h2>
+      <p class="hint">These feed <strong>both</strong> Section 1 and Section 2. They add companies that competitor lists and analyst reports miss, especially smaller and private firms. A NAICS code is broad, so every company found this way still has to show real evidence that it does what you're looking for before Claude keeps it.</p>
+
+      <fieldset>
+        <legend>1 · Find your NAICS codes</legend>
+        <div class="field">
+          <label for="naicsSearch">Look up codes by industry wording</label>
+          <div class="inline-row">
+            <input type="text" id="naicsSearch" placeholder="e.g. engineering services, or part of a code such as 5415">
+            <button class="btn-secondary" id="naicsSearchBtn" type="button">Look up codes</button>
+          </div>
+          <p class="hint">Use official-sounding words ("computer systems design", not "cybersecurity"). Click a result to add it to the NAICS field above. 2 to 5 codes works well.</p>
+          <p class="hint" id="naicsSearchStatus" role="status"></p>
+          <div id="naicsResults" class="chip-list"></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>2 · Pull federal contractors by NAICS code</legend>
+        <p class="hint" style="margin-top:0;">Gets real company names from USAspending.gov: firms paid on federal contracts under your codes in the last 3 years, largest first.</p>
+        <div class="field">
+          <label for="govKeywords">Contract keywords <span class="tag">recommended</span></label>
+          <input type="text" id="govKeywords" placeholder="e.g. SCADA, operational technology, industrial control system">
+          <p class="hint">Separate with commas. A contract only has to match one. Without keywords you get the biggest contractors under the code, which are often not a fit.</p>
+        </div>
+        <div class="field">
+          <label for="govStates">Company state(s) <span class="tag">optional</span></label>
+          <input type="text" id="govStates" placeholder="e.g. TX, OK">
+        </div>
+        <div class="field">
+          <label for="govMax">How many to pull</label>
+          <select id="govMax"><option value="25">25</option><option value="50" selected>50</option><option value="100">100</option></select>
+        </div>
+        <div class="btn-row"><button class="btn-primary" id="govPullBtn" type="button">Pull companies</button></div>
+        <p class="hint" id="govPullStatus" role="status"></p>
+        <div class="field">
+          <label for="govCandidates">Companies pulled (edit freely)</label>
+          <textarea id="govCandidates" rows="6" placeholder="Results land here, one per line. Delete any you don't want. Whatever is left goes into the Section 1 and Section 2 prompts."></textarea>
+        </div>
+        <p class="hint"><strong>Privacy:</strong> the two buttons above send only your search words, NAICS codes, keywords and states to USAspending.gov, a public U.S. government site. Nothing is sent until you click, and nothing else on this page is ever sent.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>3 · Company lists you'll attach</legend>
+        <p class="hint" style="margin-top:0;">Claude can't search these sites by itself. Download a list, tick it here, then attach the file to the same message as your prompt. For very large files, filter to your NAICS codes and state first and save only those rows.</p>
+        <label class="check-opt"><input type="checkbox" id="srcCos"> <span><a href="https://www.careeronestop.org/Toolkit/Jobs/find-businesses.aspx" target="_blank" rel="noopener">CareerOneStop Business Finder</a>: 13 million U.S. employers, private firms included. Search by NAICS code and location, then use Download. Free, from the U.S. Department of Labor. <strong>Start with this one.</strong></span></label>
+        <label class="check-opt"><input type="checkbox" id="srcAxle"> <span>Data Axle Reference Solutions (formerly ReferenceUSA): the richest list, with NAICS, employee count, sales and executive names. Free with many public library cards; look under "Databases" on your library's website.</span></label>
+        <label class="check-opt"><input type="checkbox" id="srcSba"> <span><a href="https://search.certifications.sba.gov/" target="_blank" rel="noopener">SBA Small Business Search</a>: small firms registered to sell to the government, by NAICS code. Good for boutiques and veteran-owned firms.</span></label>
+        <label class="check-opt"><input type="checkbox" id="srcOsha"> <span><a href="https://www.osha.gov/Establishment-Specific-Injury-and-Illness-Data" target="_blank" rel="noopener">OSHA 300A Summary Data</a>: work sites with company name, NAICS code and employee count. Strong for manufacturing, utilities, hospitals and warehousing. Weak for consulting and software.</span></label>
+        <label class="check-opt"><input type="checkbox" id="srcLca"> <span><a href="https://www.dol.gov/agencies/eta/foreign-labor/performance" target="_blank" rel="noopener">DOL LCA disclosure file</a>: employers that filed for H-1B workers, with NAICS code, job titles and pay. Shows who hires for a role and what they pay.</span></label>
+        <label class="check-opt"><input type="checkbox" id="srcSam"> <span><a href="https://sam.gov/search/" target="_blank" rel="noopener">SAM.gov</a> entity list, or any other company list you have (association members, chamber of commerce, event exhibitors).</span></label>
+      </fieldset>
+    </div>
+  </div>
+</div>
+
 <div class="wrap">
   <div class="col">
 
     <div class="card">
       <h2>Section 1 — Detailed Company Pull</h2>
-      <p class="hint">The main tool — full per-company research (up to 36 columns) and a fully formatted Excel tracker, built from the Shared Inputs above plus everything you set below.</p>
+      <p class="hint">The main tool — full per-company research (34 columns, 39 with M&amp;A) and a fully formatted Excel tracker, built from the Shared Inputs above plus everything you set below.</p>
       <fieldset>
         <legend>Section 1 · Scope &amp; purpose</legend>
 
@@ -221,7 +296,7 @@
             <label class="radio-opt"><input type="radio" name="scope" value="find" checked> Find new companies</label>
             <label class="radio-opt"><input type="radio" name="scope" value="enrich"> Just enrich these</label>
           </div>
-          <p class="hint">"Find new companies" = Claude does its own moderate discovery (competitor cascade, analyst lists, conference exhibitor lists, job postings) bundled into the full research pass — good for "I have a few companies, expand modestly and research everything fully." "Just enrich these" = Claude only researches the exact company names you typed — no new companies added. If you ran Section 2's Bulk Company Pull (below) and pasted your pruned list into "Company(s) you know" above, choose "Just enrich these" here — Section 2 already did the wide discovery, so a second discovery pass isn't needed and would just add expensive-to-research companies you didn't vet.</p>
+          <p class="hint">"Find new companies" = Claude does its own moderate discovery (market sources plus the Government &amp; NAICS sources above) bundled into the full research pass — good for "I have a few companies, expand modestly and research everything fully." "Just enrich these" = Claude only researches the exact company names you typed — no new companies added. If you ran Section 2's Bulk Company Pull (below) and pasted your pruned list into "Company(s) you know" above, choose "Just enrich these" here — Section 2 already did the wide discovery, so a second discovery pass isn't needed and would just add expensive-to-research companies you didn't vet.</p>
         </div>
 
         <div class="field" id="perCodeField">
@@ -236,7 +311,7 @@
             <label class="radio-opt"><input type="radio" name="tiered" value="no" checked> No — one flat list</label>
             <label class="radio-opt"><input type="radio" name="tiered" value="yes"> Yes — Tier 1 (full detail) + Tier 2 (lighter)</label>
           </div>
-          <p class="hint">"Yes" has Claude build a wider candidate pool using the discovery method below (competitor cascade, analyst/category sources, conference exhibitor lists, job postings), rank the whole pool against your purpose, then fully research your top companies (Tier 1 — every column) while giving the rest (Tier 2) a lighter pass with a slimmer column set.</p>
+          <p class="hint">"Yes" has Claude build a wider candidate pool using every discovery source, rank the whole pool against your purpose, then fully research your top companies (Tier 1 — every column) while giving the rest (Tier 2) a lighter pass with a slimmer column set.</p>
         </div>
 
         <div class="field" id="tier1SizeField" style="display:none;">
@@ -310,7 +385,7 @@
             <label class="radio-opt"><input type="radio" name="outreachContacts" value="yes" checked> Yes</label>
             <label class="radio-opt"><input type="radio" name="outreachContacts" value="no"> No</label>
           </div>
-          <p class="hint">"Yes" (default) adds a plain four-column "Outreach Contacts" tab — Company, Key Contacts / Priority Titles, Warm Introduction Path, and Category, in that exact order, copied straight from the main tracker. These four columns aren't adjacent on the main sheet, so pulling them together today means Ctrl+click-selecting four separate columns by hand — easy to get the order wrong or skip one by mistake. This tab puts them side by side instead, so you can just click-drag the whole block and paste it directly into the Outreach Message Builder's bulk-paste box (a separate companion tool), no multi-select needed.</p>
+          <p class="hint">"Yes" (default) adds an "Outreach Contacts" tab: Company, Contact Name, Title, then Warm Introduction Path and Category. Copy columns A–C straight into the Outreach Message Builder's bulk-paste box.</p>
         </div>
 
         <div class="field">
@@ -397,7 +472,7 @@
   <div class="col">
     <div class="card">
       <h2>Section 2 (optional) — Bulk Company Pull</h2>
-      <p class="hint">A separate, cheap, wide-net prompt. Instead of full 31-column research per company, this asks Claude to build a fast flat list — Company, Website, Inferred NAICS Code, one-line description, Source — using the same competitor-cascade / analyst-list / conference-exhibitor / job-posting discovery methods as Section 1, just without the deep per-company research. Meant to be pruned by hand afterward: delete the rows that aren't relevant, then paste the survivors into "Company(s) you know" above and set Section 1's Discovery scope to "Just enrich these" so the full research pass only spends effort on companies you've already confirmed you want.</p>
+      <p class="hint">A separate, cheap, wide-net prompt. This is Section 1's discovery step on its own: the same sources, including the government pull and files you set up above, without the deep research on each company. You get a fast flat list — Company, Website, Inferred NAICS Code, one-line description, Location / Size, Source. Meant to be pruned by hand afterward: delete the rows that aren't relevant, then paste the survivors into "Company(s) you know" above and set Section 1's Discovery scope to "Just enrich these" so the full research pass only spends effort on companies you've already confirmed you want.</p>
 
       <div class="field">
         <label for="bulkSize">Target list size</label>
@@ -421,45 +496,64 @@
   <div class="col">
     <div class="card">
       <h2>Section 3 (optional) — LinkedIn Contact Enrichment</h2>
-      <!-- LinkedIn export change notice (added Nov 21, 2026). Remove or replace once Section 3 is updated. -->
+      <!-- LinkedIn export change notice (updated for v6, Dec 21, 2026) -->
       <div class="li-notice" id="li-notice" role="note">
-        <h3>&#9888; Heads up: LinkedIn is changing its data export. Download yours now.</h3>
-        <span class="li-date">Posted November 21, 2026</span>
-        <p>LinkedIn has posted a notice on its data download page: <b>starting in December 2026, the Connections file in your data export will no longer include your connections' email addresses, current companies or job titles.</b> An export you've already downloaded keeps all of its data, so request yours before the change takes effect.</p>
-        <h4>How to download it</h4>
-      <ol>
-        <li>On LinkedIn, click <b>Me</b> &rarr; <b>Settings &amp; Privacy</b> &rarr; <b>Data privacy</b> &rarr; <b>Get a copy of your data</b>.</li>
-        <li>Choose the <b>larger data archive</b> that includes connections. That one also includes your messages.</li>
-        <li>Click <b>Request archive</b>. LinkedIn emails you a download link. The connections part usually arrives first, and the rest follows later.</li>
-        <li>Keep both <b>Connections.csv</b> and <b>messages.csv</b>, in a folder with the date in its name (for example <i>LinkedIn_Export_2026-11-21</i>).</li>
-      </ol>
-        <h4>What's affected in this section</h4>
-        <p>This section finds your connections at each target company by matching against the Company column in Connections.csv. Without each connection's company and job title, an export made after the change can't fill in:</p>
+        <h3>LinkedIn changed its Connections export on December 20, 2026</h3>
+        <span class="li-date">Updated December 21, 2026</span>
+        <p>New exports list only each connection's <b>name, profile link and connection date</b>. Company, job title and email are gone. This section now works around that:</p>
         <ul>
-          <li>Which of your connections work at each target company (the Contact Matches tab)</li>
-          <li>Per-company match counts on the Summary tab</li>
-          <li>Contact titles, Current or Former labels and Match Confidence</li>
-          <li>Message history broken down by target company. Messages are linked by profile URL, but they can't be tied to a company without the Company column.</li>
+          <li><b>Saved an export before December 20?</b> Attach it. It's still the best source there is. If you also have a newer one, attach both: Claude joins them by profile link.</li>
+          <li><b>Only have a new export?</b> Use the LinkedIn search links below to see who you know at each target company, and paste those people in. Your other export files fill in more.</li>
         </ul>
-        <h4>What's not affected</h4>
-        <p>Sections 1, 2 and 4 on this page and every other JobRadar tool. None of them use your LinkedIn export. Losing email addresses doesn't matter here, because this section never used them.</p>
-        <h4>What happens next</h4>
-        <p>Once LinkedIn's change goes live, I'll review the new export and update this section to match. Until then, it works as it does today. After the change, run it with an export you downloaded <b>before</b> the change for full results.</p>
       </div>
-      <p class="hint">This is a separate, focused prompt for cross-referencing your LinkedIn data export against your Top Targeted Companies to surface warm introduction paths. It always maps your target companies to your <strong>connections</strong> (Connections.csv). If you also attach your <strong>messages</strong> (messages.csv), it adds your conversation history with each of those connections, so you can see who you've already talked to, who's waiting on you, and who you've never contacted. Works best with <strong>25 or fewer companies</strong>: the more companies you list, the more Claude has to fuzzy-match against for every single contact, which slows down the processing and can hurt match quality.</p>
-      <p class="hint">Run it separately from the Target Company Prompt Builder above: run that tool first, then paste your Top 25 companies below to build this prompt. Download the .txt, then paste that prompt into Claude and attach your LinkedIn export file(s) to the same message. There's no need to upload or paste the CSVs here — this tool never touches the actual files.</p>
       <div class="field">
         <label for="enrichCompanies">Your target companies (one per line)</label>
         <textarea id="enrichCompanies" rows="6" placeholder="Paste the Company column from your tracker, or type company names, one per line — 25 or fewer works best"></textarea>
         <p class="hint" id="enrichCountHint"></p>
       </div>
       <div class="field">
-        <label>Which LinkedIn files will you attach?</label>
+        <label for="enrichRole">Role or function you're targeting <span class="tag">optional</span></label>
+        <input type="text" id="enrichRole" placeholder="e.g. OT cybersecurity consulting">
+        <p class="hint">Lets Claude flag which contacts are closest to the job you want, and which are recruiters.</p>
+      </div>
+      <div class="field">
+        <label>Which Connections.csv do you have?</label>
+        <div class="radio-row">
+          <label class="radio-opt"><input type="radio" name="enrichExport" value="new" checked> New only (Dec 20, 2026 or later)</label>
+          <label class="radio-opt"><input type="radio" name="enrichExport" value="old"> Old only (before Dec 20)</label>
+          <label class="radio-opt"><input type="radio" name="enrichExport" value="both"> Both</label>
+        </div>
+        <p class="hint">Not sure? Open the file. If it has a Company column with company names in it, it's an old one.</p>
+      </div>
+      <div class="field">
+        <label>Will you attach your messages?</label>
         <div class="radio-row">
           <label class="radio-opt"><input type="radio" name="enrichFiles" value="both" checked> Connections + Messages</label>
           <label class="radio-opt"><input type="radio" name="enrichFiles" value="connections"> Connections only</label>
         </div>
-        <p class="hint">"Connections + Messages" (default) attaches both Connections.csv and messages.csv and gets you all four tabs below. "Connections only" attaches just Connections.csv and gets you the Summary and Contact Matches tabs. Use it if you don't have your messages file, or would rather not share your message history. Either way you still get the full company-to-connection map.</p>
+        <p class="hint">Messages show who you've talked to and who's waiting on a reply. Choose "Connections only" if you'd rather not share your message history.</p>
+      </div>
+      <div class="field">
+        <label>Other files you'll attach <span class="tag">optional</span></label>
+        <p class="hint" style="margin-bottom:8px;">All but the last two are in the same LinkedIn archive (choose the larger one). Your archive may not have every file.</p>
+        <label class="check-opt"><input type="checkbox" id="exRecs"> <span><b>Recommendations_Received.csv</b> and <b>Recommendations_Given.csv</b>: your strongest allies.</span></label>
+        <label class="check-opt"><input type="checkbox" id="exEndorse"> <span><b>Endorsement_Received_Info.csv</b> and <b>Endorsement_Given_Info.csv</b>: people who vouched for your skills, and you for theirs.</span></label>
+        <label class="check-opt"><input type="checkbox" id="exInvites"> <span><b>Invitations.csv</b>: who invited whom, and any personal note.</span></label>
+        <label class="check-opt"><input type="checkbox" id="exHistory"> <span><b>Positions.csv</b> and <b>Education.csv</b>: your own work and school history, to spot likely former colleagues and classmates.</span></label>
+        <label class="check-opt"><input type="checkbox" id="exJobs"> <span><b>Job Applications.csv</b> and <b>Saved Jobs.csv</b>: target companies you've already applied to.</span></label>
+        <label class="check-opt"><input type="checkbox" id="exFollows"> <span><b>Company Follows.csv</b>: target companies you already follow.</span></label>
+        <label class="check-opt"><input type="checkbox" id="exContacts"> <span><b>An address book export</b> (LinkedIn's Contacts.csv or ImportedContacts.csv, or one from Google or Outlook): often has company and title.</span></label>
+        <label class="check-opt"><input type="checkbox" id="exLookup"> <span><b>A list of who works where</b>: the "Unplaced Connections" tab from an earlier run with companies filled in, or any sheet with name, company and title.</span></label>
+      </div>
+      <div class="field">
+        <label>See who you know at each company</label>
+        <p class="hint" style="margin-bottom:8px;">These open LinkedIn searches in your own account. The search matches the company name anywhere on a profile, so set LinkedIn's <b>Current companies</b> filter to narrow it.</p>
+        <div id="enrichLinks" class="link-grid"><span class="hint">Add target companies above to see links here.</span></div>
+      </div>
+      <div class="field">
+        <label for="enrichPeople">People you found <span class="tag">recommended with a new export</span></label>
+        <textarea id="enrichPeople" rows="5" placeholder="One per line: Company | Name | Title | 1st or 2nd | mutual connection&#10;e.g. Dragos | Jane Smith | Director, Services | 1st&#10;e.g. Claroty | Sam Lee | VP Services | 2nd | Pat Jones"></textarea>
+        <p class="hint">Company and name are enough. For 2nd-degree people, add the mutual connection who could introduce you.</p>
       </div>
       <div class="btn-row">
         <button class="btn-primary" id="copyEnrichBtn">Copy prompt</button>
@@ -479,17 +573,20 @@
           <li>Select <strong>Settings &amp; Privacy</strong>.</li>
           <li>Click <strong>Data privacy</strong> on the left menu.</li>
           <li>Click <strong>Get a copy of your data</strong>.</li>
-          <li>Choose <strong>Download larger data archive, including connections, verifications, contacts, account history, and information we infer about you based on your profile and activity</strong>. (Or, if offered, pick just <strong>Connections</strong> and <strong>Messages</strong> for a smaller, faster export.)</li>
-          <li>When LinkedIn emails you that the archive is ready, download and unzip it. The two files this prompt uses are <strong>Connections.csv</strong> and <strong>messages.csv</strong>.</li>
+          <li>Choose <strong>Download larger data archive, including connections, verifications, contacts, account history, and information we infer about you based on your profile and activity</strong>. The smaller export leaves out files this section can use.</li>
+          <li>When LinkedIn emails you that the archive is ready, download and unzip it. Keep the whole unzipped folder with the date in its name: this section can use several of its files.</li>
         </ul>
         <p class="hint" style="font-size:13px;color:var(--text);"><strong>What you get back (an Excel workbook, .xlsx):</strong></p>
         <ul class="hint" style="font-size:13px;color:var(--text);margin:0 0 12px 18px;padding:0;line-height:1.6;">
-          <li><strong>Summary</strong> — one row per target company: contacts matched, current vs. former, match confidence counts, and (with messages) how many you've messaged, how many are waiting on you, how many are waiting on them, how many you've never messaged, total messages, and your last message date. Built from live formulas, with a TOTAL row.</li>
-          <li><strong>Contact Matches</strong> — target companies mapped to your connections, one row per match: Company, Matched Contact Name, Contact's Title, Contact's LinkedIn Profile URL, Current or Former, Match Confidence (High / Medium / Low), Company as Listed in CSV, and a Match Note explaining any non-exact match (subsidiary, regional entity, parent company, "Ex" employer). A former employee can still be a useful warm intro, but it's a different kind of connection than someone there now, so the two aren't blended together.</li>
-          <li><strong>Target Connections</strong> <em>(with messages)</em> — each matched connection with their message history rolled up: conversations, messages sent and received, first/last message date, who sent last, a preview of the last message, and a Status: <em>Never messaged</em>, <em>You reached out - no reply yet</em>, <em>They reached out - no reply from you</em>, <em>Awaiting their reply</em>, or <em>Your move - they replied last</em>. Rows where it's your move are shaded orange; rows waiting on them are shaded yellow.</li>
-          <li><strong>Messages</strong> <em>(with messages)</em> — every message in your conversations with those connections, grouped by company and contact, oldest to newest.</li>
+          <li><strong>Summary</strong> — one row per target company: contacts matched, confidence counts, your warmest contact there, and (with those files) message status, past applications and follows.</li>
+          <li><strong>Contact Matches</strong> — each matched contact, how Claude knows they work there and how old that information is, a 0-10 warmth score with the reason, and any shared employer or school.</li>
+          <li><strong>Outreach Msg</strong> — Company, Contact Name, Title in columns A-C, ready to paste into Outreach Message Builder, warmest first.</li>
+          <li><strong>Target Connections</strong> and <strong>Messages</strong> <em>(with messages)</em> — message history and status for each match. Orange rows mean it's your move; yellow rows are waiting on them.</li>
+          <li><strong>Intro Paths</strong> <em>(if you listed 2nd-degree people)</em> — who could introduce you to whom.</li>
+          <li><strong>Unplaced Connections</strong> — your warmest connections whose employer isn't known, with profile links. Fill in Company and Title for the ones you care about and attach the file next time.</li>
+          <li><strong>Next Searches</strong> — ready-made LinkedIn search links for every target company, thinnest coverage first.</li>
         </ul>
-        <p class="hint" style="font-size:13px;color:var(--text);margin-bottom:0;">If a target company has no matching contact in your CSV, it's still included as "No match found" rather than omitted, so you can see coverage across your full list. Note that LinkedIn's export only shows each connection's <em>current</em> employer, so "Former" is flagged only where the data says so (for example, "Ex EY" or a "Retired" title), and anything sent after your export date won't appear.</p>
+        <p class="hint" style="font-size:13px;color:var(--text);margin-bottom:0;">A company with no match is listed as "No match found", never dropped. Job information from an old export is only as current as that export, so check a profile before you write. The workbook can contain private messages, so treat it as personal.</p>
       </div>
     </div>
   </div>
@@ -512,6 +609,41 @@
         <label for="deptRole">Target role / department</label>
         <input type="text" id="deptRole" placeholder='e.g. "OT Cybersecurity" or "Audit" — a department/practice name, not a full job title'>
         <p class="hint">Pulled from your tracker's Suggested Job Title Keywords if you have one open — use the shortest variant. This is what the search matches against, tiered by closeness (see below).</p>
+      </div>
+
+      <div class="field">
+        <label for="deptAlt">Other names for this role <span class="tag">optional</span></label>
+        <input type="text" id="deptAlt" placeholder='e.g. "ICS security, industrial cyber, critical infrastructure, cyber-physical"'>
+        <p class="hint">Companies name the same team differently. Claude adds more variants of its own, but yours are searched first.</p>
+      </div>
+
+      <div class="field">
+        <label>Who do you want to find?</label>
+        <label class="check-opt"><input type="checkbox" id="dtLeader" checked> <span><b>Likely hiring managers</b>: practice, department or team leaders</span></label>
+        <label class="check-opt"><input type="checkbox" id="dtRecruiter" checked> <span><b>Recruiters</b> who cover this function or region</span></label>
+        <label class="check-opt"><input type="checkbox" id="dtPeer" checked> <span><b>Peers</b> doing the work: the easiest first conversation</span></label>
+        <label class="check-opt"><input type="checkbox" id="dtExec"> <span><b>Executive sponsors</b> one or two levels above the team</span></label>
+      </div>
+
+      <div class="field">
+        <label for="deptPer">People per company</label>
+        <select id="deptPer"><option value="3">Up to 3</option><option value="5" selected>Up to 5</option><option value="8">Up to 8</option></select>
+        <p class="hint">Claude stops at what it can support. Fewer solid names beat a padded list.</p>
+      </div>
+
+      <div class="field">
+        <label for="deptLocation">Preferred location <span class="tag">optional</span></label>
+        <input type="text" id="deptLocation" placeholder="e.g. Texas, or U.S. remote">
+      </div>
+
+      <div class="field">
+        <label for="deptCommon">Your past employers, schools and associations <span class="tag">optional</span></label>
+        <textarea id="deptCommon" placeholder="e.g. EY, Accenture, Schneider Electric; University of South Carolina; ISA, InfraGard"></textarea>
+        <p class="hint">Claude flags anyone who shares one, which gives you a real reason to reach out.</p>
+      </div>
+
+      <div class="field">
+        <label class="check-opt"><input type="checkbox" id="deptHas3"> <span>I'll attach my <b>Section 3 workbook</b>. Claude marks people you already know and shows who could introduce you.</span></label>
       </div>
 
       <div class="field">
@@ -539,13 +671,79 @@
           <li><strong>Tier 2 — Adjacent:</strong> same general practice area, broader scope than the target.</li>
           <li><strong>Tier 3 — Umbrella:</strong> parent practice or risk/functional area likely overseeing the target area.</li>
         </ul>
-        <p class="hint" style="font-size:13px;color:var(--text);margin-bottom:0;">For each match found, the report has Company, Matched Person's Name, Title, Department/Team (as stated in the source), Match Tier, Source, and a Confidence rating (High/Medium/Low). Companies with no usable public results are listed as "No public matches found" rather than dropped. The result is formatted as an Excel workbook (.xlsx), with rows ready to paste back into the tracker's Key Contacts / Priority Titles column.</p>
+        <p class="hint" style="font-size:13px;color:var(--text);margin-bottom:0;"><strong>What you get back:</strong> an Excel workbook with three tabs. <strong>Contacts</strong> lists each person with contact type, tier, evidence date, confidence, sources and a conversation hook. <strong>Outreach Msg</strong> has Company, Contact Name, Title in columns A–C, ready for Outreach Message Builder. <strong>Coverage</strong> shows what was searched at each company and what's still missing. Companies with no results are listed, never dropped.</p>
       </div>
     </div>
   </div>
 </div>
 
 <script>
+// ==================================================================
+// ---- Government & NAICS sources (v6): shared by Sections 1 and 2 ----
+// ==================================================================
+const USA_API = 'https://api.usaspending.gov/api/v2/';
+const FILE_SOURCES = [
+  { id:'srcCos', name:'CareerOneStop Business Finder export', how:'Covers private and public U.S. employers. Use the business name, location, industry and employee-size columns.' },
+  { id:'srcAxle', name:'Data Axle Reference Solutions export', how:'Covers private and public U.S. businesses. Use the company name, NAICS, employee size, sales volume, location and executive columns. Combine branch rows into one company.' },
+  { id:'srcSba', name:'SBA Small Business Search list', how:'Small firms registered to sell to the federal government. Use the name, NAICS codes, capabilities narrative and certifications.' },
+  { id:'srcOsha', name:'OSHA 300A Summary Data', how:'Filter on naics_code, then group establishments by company_name (or ein) and add up annual_average_employees. It covers only certain industries and sizes, so a missing company means nothing. Use it only to find employers and size them; do not rate anyone on injury counts.' },
+  { id:'srcLca', name:'DOL LCA (H-1B) disclosure file', how:'Filter on NAICS_CODE and on JOB_TITLE or SOC_TITLE, then group by EMPLOYER_NAME. WAGE_RATE_OF_PAY_FROM / _TO with WAGE_UNIT_OF_PAY show what the employer offered for that title. Staffing firms file many of these, so label them as staffing.' },
+  { id:'srcSam', name:'SAM.gov entity list or other company list', how:'Work out the columns from the header row and use whatever names, NAICS codes and locations it holds.' },
+];
+function checked(id){ return document.getElementById(id).checked; }
+function splitList(s){ return s.split(/[,;\n]/).map(x => x.trim()).filter(Boolean); }
+function naicsCodes(){ return [...new Set((val('naics').match(/\b\d{2,6}\b/g) || []))]; }
+
+
+// Header lines listing what the user supplied (read back by the .txt loaders)
+function govInputLines(findMode = true){
+  const out = [];
+  // In "Just enrich these" mode no new companies are wanted, so leave the pulled list out
+  const cands = !findMode ? [] : val('govCandidates').split('\n').map(s => s.trim()).filter(Boolean);
+  if(findMode && val('govKeywords')) out.push(`- Government contract keywords: ${val('govKeywords')}`);
+  if(findMode && val('govStates')) out.push(`- Government search state(s): ${val('govStates')}`);
+  if(cands.length){
+    out.push(`- Federal contractors I already pulled from USAspending.gov (name | contract dollars over 3 years; candidates only, not yet checked for fit):`);
+    cands.forEach(c => out.push(c));
+  }
+  const files = FILE_SOURCES.filter(f => checked(f.id));
+  if(files.length) out.push(`- Company list files attached to this message: ${files.map(f => f.name).join('; ')}`);
+  return out;
+}
+
+// One discovery method, used word for word by Section 1 and Section 2
+function discoveryLines(){
+  const L = [];
+  const files = FILE_SOURCES.filter(f => checked(f.id));
+  const hasPull = !!val('govCandidates');
+  L.push(`  A. Market sources, where the best-fit names usually come from:`);
+  L.push(`    1. Competitor cascade — search "[company] competitors" and "[company] alternatives" for each company I named, then repeat for the strong new ones.`);
+  L.push(`    2. Analyst and category lists — Gartner, Forrester, IDC, Frost & Sullivan, G2, Capterra, or this industry's own equivalents.`);
+  L.push(`    3. Event exhibitor, sponsor and speaker lists — conferences and trade shows in this field.`);
+  L.push(`    4. Live job postings — search for the kind of role or work I describe. This finds employers and gives a real hiring signal.`);
+  L.push(`    5. Association and standards-body member directories — trade groups, professional societies, certification bodies.`);
+  L.push(`    6. Partner directories — the "find a partner" pages of the main vendors in this field list the consultancies and integrators that deliver the work.`);
+  L.push(`    7. Growth, funding and deal news — Inc. 5000, Deloitte Technology Fast 500, regional "fastest growing" and "best places to work" lists, recent funding rounds and acquisitions.`);
+  L.push(`    8. Public company filings — the Competition section of a 10-K names rivals in the company's own words.`);
+  L.push(`  B. Government and NAICS sources, which catch smaller and private firms the market sources miss:`);
+  L.push(`    First settle on 2 to 5 NAICS codes (2022 version) for my industry${val('naics') ? ', starting from the ones I gave' : ''}. Tell me which phrase led to each.`);
+  let n = 9;
+  if(hasPull) L.push(`    ${n++}. The USAspending.gov list I pulled above — check every name for fit. Do not add one just because it is on the list.`);
+  L.push(`    ${n++}. Live USAspending.gov query${hasPull ? ' for codes or keywords my list missed' : ''} — only if your code environment can reach api.usaspending.gov. Try once; if it is refused, note that and move on. No key is needed. POST to https://api.usaspending.gov/api/v2/search/spending_by_category/recipient/ with JSON like {"filters":{"naics_codes":["541512"],"keywords":["phrase from my field"],"award_type_codes":["A","B","C","D"],"time_period":[{"start_date":"YYYY-MM-DD","end_date":"YYYY-MM-DD"}]},"limit":50,"page":1}. Always include keywords, or the results are just the largest contractors.`);
+  L.push(`    ${n++}. Government sources you can find by web search — GSA Schedule contract holders for a matching category, SBIR/STTR award winners, and state, city, utility or port contract award notices. Many government sites refuse automated reading. If one does, say so and move on.`);
+  if(files.length){
+    L.push(`    ${n++}. The company list files I attached — read them with code, match on NAICS code, keywords and location, and combine duplicate names:`);
+    files.forEach(f => L.push(`      - ${f.name}: ${f.how}`));
+  }
+  L.push(`  C. Decide what to keep:`);
+  L.push(`    - A NAICS match alone never qualifies a company. Keep a company from part B only if its own website, a contract description or a job posting shows it does this kind of work.`);
+  L.push(`    - Turn legal names into the name people use ("ACCENTURE FEDERAL SERVICES LLC" is Accenture), merge subsidiaries with the parent unless they hire separately, and skip joint ventures that exist only to hold a contract.`);
+  L.push(`    - A company found through several independent sources is a stronger candidate. Record every source that surfaced it.`);
+  L.push(`    - Aim for a mix of large, mid-size and small firms rather than only the famous names.`);
+  L.push(`    - SAM.gov's own search needs a login or key, so don't claim to have searched it unless I attached a list from it. Never ask me to paste an API key into this chat.`);
+  return L;
+}
+
 const fieldCountEl = document.getElementById('fieldCount');
 const promptTextEl = document.getElementById('promptText');
 
@@ -621,14 +819,15 @@ function buildPrompt(){
   if(companies) lines.push(`- Company/companies I know: ${companies}`);
   if(industry) lines.push(`- Industry / field (plain language): ${industry}`);
   if(naics) lines.push(`- NAICS code(s) I already know: ${naics}`);
+  govInputLines(scope === 'find').forEach(l => lines.push(l));
   lines.push(`- Discovery scope: ${scope === 'enrich' ? 'Just research the exact companies I named above — do not generate new candidates.' : 'Find new candidate companies via the discovery method below, in addition to anything I named.'}`);
   if(scope === 'find'){
     lines.push(`- Roughly how many companies to find: ${perCode}`);
     lines.push(`- Include secondary/adjacent NAICS codes (suppliers, related industries): ${secondary === 'yes' ? 'Yes' : 'No'}`);
     if(exclude) lines.push(`- Exclude these companies entirely, even if they'd otherwise match: ${exclude}`);
-    lines.push(`- Discovery method — a NAICS code alone is too broad to use as a search filter (the codes that fit niches like this typically cover any IT/consulting business in North America, and SAM.gov's entity search cannot be queried automatically — if you hit that limitation, say so plainly rather than silently substituting something else and calling it a SAM.gov pull). So use NAICS as a supporting/verification layer, not the discovery engine itself:`);
-    lines.push(`  PRIMARY discovery — do these for each company I named above and repeat outward as you find new ones (a "competitor cascade"): (1) search "[company] competitors" and "[company] alternatives" for each named company; (2) check analyst/category sources relevant to the space (e.g. Gartner Magic Quadrant, Forrester Wave, G2/Capterra category pages) for named category leaders; (3) check exhibitor/sponsor lists from relevant industry conferences and trade shows; (4) search live job postings for the kind of role I'm targeting (e.g. "[role keyword] job posting") — this surfaces companies actively hiring in this space and doubles as a real hiring-signal data point instead of a separate guess.`);
-    lines.push(`  NAICS layer — for each company (whether I named it or you found it via the discovery methods above), identify up to 5 NAICS codes total: 1 primary code (the closest single match to its dominant service line) plus up to 4 secondary/adjacent codes. State which keyword or phrase from my industry/company description you used to derive these codes, so I can catch a bad extraction rather than it silently propagating through the list — free-text industry descriptions don't map cleanly to a single code, and getting this wrong early skews everything downstream. Use these codes to (a) sanity-check that a company the cascade surfaced is actually in-category rather than a false-positive adjacent business, and (b) where useful, verify that specific company's own SAM.gov registration/size-standard/set-aside status individually — a single-entity lookup like this is fine even though bulk code-based search is not.`);
+    lines.push(`- Discovery method — use every source below that applies, not just the first few. More independent sources means a better list:`);
+    discoveryLines().forEach(l => lines.push(l));
+    lines.push(`- NAICS codes per company — up to 5: 1 primary code (closest match to its main service line) plus up to 4 secondary/adjacent codes. State the keyword or phrase you used, so I can catch a bad match.`);
     if(tiered){
       lines.push(`- Two-tier list: use the discovery method above to build a candidate pool broader than a normal single-tier list would need, then rank the full pool against my stated purpose. The top ${tier1Size} companies become "Tier 1" and get full research — every column listed below. The next ${tier2Size} companies become "Tier 2" and get a lighter research pass — see the separate, shorter Tier 2 column list below. This keeps the overall list genuinely comprehensive without spending full per-company research effort on every single one.`);
     }
@@ -681,12 +880,15 @@ function buildPrompt(){
   lines.push(`29. Status — leave blank (Not Started / Researching / Contacted / In Progress / Closed)`);
   lines.push(`30. Next Action — leave blank`);
   lines.push(`31. Date Researched — today's date`);
+  lines.push(`32. Found Via — every source that surfaced this company (e.g. "Named by me", "Competitor cascade: Dragos", "USAspending pull", "CareerOneStop file", "S4 sponsor list"). List them all; more independent sources means a stronger lead`);
+  lines.push(`33. Government & Filing Data — any hard facts from government sources or attached files, each with its source and year: federal contract dollars, small-business or veteran-owned status, SEC filer status, employee count, wages filed for a matching job title. Match on the legal name carefully. Blank if nothing was found`);
+  lines.push(`34. Layoff Check — reported layoffs or a state WARN notice in the last 12 months, with date, size and link. Write "None found" if you searched and found nothing, or "Not checked" if you didn't`);
   if(maEnabled){
-    lines.push(`32. Ownership Type — founder-owned, PE-backed, public, subsidiary`);
-    lines.push(`33. Recent M&A Activity`);
-    lines.push(`34. Signals — sale/succession signals or acquisition-appetite signals depending on angle above`);
-    lines.push(`35. Estimated Deal Size Fit`);
-    lines.push(`36. M&A Role Fit — Likely Acquisition Target / Likely Acquirer / Could Be Either / Unclear`);
+    lines.push(`35. Ownership Type — founder-owned, PE-backed, public, subsidiary`);
+    lines.push(`36. Recent M&A Activity`);
+    lines.push(`37. Signals — sale/succession signals or acquisition-appetite signals depending on angle above`);
+    lines.push(`38. Estimated Deal Size Fit`);
+    lines.push(`39. M&A Role Fit — Likely Acquisition Target / Likely Acquirer / Could Be Either / Unclear`);
   }
   lines.push("");
   if(tieredActive){
@@ -701,6 +903,7 @@ function buildPrompt(){
     lines.push(`8. Opportunity Fit — High/Medium/Low only, no supporting rationale needed`);
     lines.push(`9. Category — same grouping logic used for Tier 1, for consistency`);
     lines.push(`10. Source URL`);
+    lines.push(`11. Found Via — every source that surfaced this company`);
     lines.push("");
     lines.push(`Output structure for the two-tier list: put Tier 1 companies in a tab named "Tier 1 - Priority Targets" (the full column set above, with all formatting rules below applied) and Tier 2 companies in a separate tab named "Tier 2 - Extended List" (the slim column set just above, plain data — autofilter is fine, but skip the rating-color gradient and Suggested Priority Rank formula since Tier 2 doesn't have the underlying rating columns those depend on). Any tabs below that pull from "the main tracker" (Job Posting Quick Links, Job Post Finder, Outreach Contacts) should pull from Tier 1 only, since they depend on Tier-1-only columns like Suggested Job Title Keywords and Key Contacts / Priority Titles.`);
     lines.push(`Both tabs are required output, not optional — do not deliver a workbook where "Tier 2 - Extended List" is empty, header-only, or missing. Budget your effort accordingly: Tier 2's column set is deliberately short specifically so you have room to actually populate all ${tier2Size} of those rows after finishing Tier 1's deeper research, not so you can skip it.`);
@@ -714,7 +917,7 @@ function buildPrompt(){
     lines.push(`- Add autofilter on the header row. Freeze both the header row and the Company column so they stay visible while scrolling.`);
     lines.push(`- Lightly shade alternating data rows (zebra striping) for readability, without overriding the rating-column colors above.`);
     lines.push(`- Give the Priority Score, Status, and Next Action columns (the ones I fill in by hand) a distinct light fill and border, separate from the rating gradient, so it's visually clear which columns are your research versus my own input.`);
-    lines.push(`- Add a "Notes & Assumptions" tab: document which figures are verified vs. estimated, list key assumptions (like how you interpreted an unstated purpose), and include a color legend explaining the gradient above.`);
+    lines.push(`- Add a "Notes & Assumptions" tab: document which figures are verified vs. estimated, list key assumptions (like how you interpreted an unstated purpose), include a color legend explaining the gradient above, and add a "Source Coverage" table: each discovery source tried, how many companies it added, and any source that was blocked, unavailable or came back empty.`);
     lines.push(`- Add a "Summary" tab: counts of companies by Opportunity Fit, by NAICS Code Type, and by Category, plus a "Top 5 by Suggested Priority Rank" table.`);
     lines.push("");
   }
@@ -740,12 +943,13 @@ function buildPrompt(){
     lines.push("");
   }
   if(outreachContacts){
-    lines.push(`Also add an "Outreach Contacts" tab — plain reference data, not links or formulas, feeding a separate companion tool (Outreach Message Builder). Exactly four columns, in this exact order:`);
-    lines.push(`- Column A: Company — same value as the Company column on the main tracker`);
-    lines.push(`- Column B: Key Contacts / Priority Titles — same value as the main tracker's Key Contacts / Priority Titles column`);
-    lines.push(`- Column C: Warm Introduction Path — same value as the main tracker's Warm Introduction Path column`);
-    lines.push(`- Column D: Category — same value as the main tracker's Category column`);
-    lines.push(`One row per company, same order as the main tracker, header row on row 1. These four columns aren't adjacent on the main sheet, so this tab exists purely to put them side by side — no new research, just a reformatted copy of data already generated above. The point is for me to be able to select this whole block and paste it directly into the Outreach Message Builder's bulk-paste box, which expects exactly these four columns, in this exact order, tab-separated.`);
+    lines.push(`Also add an "Outreach Contacts" tab — plain data, no links or formulas, feeding a separate companion tool (Outreach Message Builder). Five columns, in this exact order:`);
+    lines.push(`- Column A: Company — same value as the main tracker`);
+    lines.push(`- Column B: Contact Name — one named person from Key Contacts / Priority Titles. Leave blank if no one is named; never put a job title here`);
+    lines.push(`- Column C: Title — that person's title, or the priority title to look for if no one is named`);
+    lines.push(`- Column D: Warm Introduction Path — same value as the main tracker`);
+    lines.push(`- Column E: Category — same value as the main tracker`);
+    lines.push(`One row per person, so a company with two named contacts gets two rows, in main tracker order, header on row 1. I paste columns A–C into the Outreach Message Builder, which expects exactly Company, Contact Name, Title.`);
     lines.push("");
   }
   if(events){
@@ -808,6 +1012,88 @@ function render(){
   updateCompaniesCountHint();
 }
 
+async function usaPost(path, body){
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 45000);
+  try{
+    const r = await fetch(USA_API + path, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body), signal:ctl.signal });
+    if(!r.ok) throw new Error('status ' + r.status);
+    return await r.json();
+  } finally { clearTimeout(timer); }
+}
+const GOV_FAIL = "USAspending.gov didn't answer. Try again in a minute, or skip this step: the prompts work without it.";
+
+document.getElementById('naicsSearchBtn').addEventListener('click', async () => {
+  const term = val('naicsSearch');
+  const status = document.getElementById('naicsSearchStatus');
+  const box = document.getElementById('naicsResults');
+  const btn = document.getElementById('naicsSearchBtn');
+  box.textContent = '';
+  if(term.length < 2){ status.textContent = 'Type an industry phrase first.'; return; }
+  status.textContent = 'Looking up codes…'; btn.disabled = true;
+  try{
+    const j = await usaPost('autocomplete/naics/', { search_text: term, limit: 50 });
+    const rows = (j.results || []).filter(x => !x.year_retired && /^\d{6}$/.test(x.naics));
+    if(!rows.length){ status.textContent = 'No current codes use that wording. Try a broader or more formal phrase, such as "engineering services" or "computer systems design".'; return; }
+    status.textContent = `${rows.length} current code${rows.length === 1 ? '' : 's'}. Click to add.`;
+    rows.forEach(x => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip';
+      b.textContent = `${x.naics} ${x.naics_description}`;
+      b.addEventListener('click', () => {
+        const have = naicsCodes();
+        if(!have.includes(x.naics)){
+          const cur = val('naics');
+          document.getElementById('naics').value = cur ? `${cur}, ${x.naics}` : x.naics;
+          renderAll();
+        }
+        b.disabled = true; b.textContent = `Added ${x.naics}`;
+      });
+      box.appendChild(b);
+    });
+  } catch(e){ status.textContent = GOV_FAIL; }
+  finally { btn.disabled = false; }
+});
+document.getElementById('naicsSearch').addEventListener('keydown', e => {
+  if(e.key === 'Enter'){ e.preventDefault(); document.getElementById('naicsSearchBtn').click(); }
+});
+
+document.getElementById('govPullBtn').addEventListener('click', async () => {
+  const status = document.getElementById('govPullStatus');
+  const btn = document.getElementById('govPullBtn');
+  const codes = naicsCodes().filter(c => [2,4,6].includes(c.length));
+  const kws = splitList(val('govKeywords'));
+  const states = splitList(val('govStates')).map(s => s.toUpperCase());
+  if(!codes.length){ status.textContent = 'Add at least one NAICS code (2, 4 or 6 digits) in the field above first.'; return; }
+  if(kws.some(k => k.length < 3)){ status.textContent = 'Each keyword needs at least 3 characters.'; return; }
+  if(states.some(s => !/^[A-Z]{2}$/.test(s))){ status.textContent = 'Use two-letter state codes, such as TX.'; return; }
+  const ta = document.getElementById('govCandidates');
+  if(ta.value.trim() && !confirm('Replace the companies already in the list?')) return;
+  const end = new Date(); const start = new Date(end); start.setFullYear(start.getFullYear() - 3);
+  const iso = d => d.toISOString().slice(0,10);
+  const filters = { naics_codes: codes, award_type_codes: ['A','B','C','D'], time_period: [{ start_date: iso(start), end_date: iso(end) }] };
+  if(kws.length) filters.keywords = kws;
+  if(states.length) filters.recipient_locations = states.map(s => ({ country:'USA', state:s }));
+  status.textContent = 'Pulling from USAspending.gov… this can take up to 45 seconds.'; btn.disabled = true;
+  try{
+    const j = await usaPost('search/spending_by_category/recipient/', { filters, limit: Number(document.getElementById('govMax').value), page: 1 });
+    const seen = new Set();
+    const rows = (j.results || []).filter(x => {
+      const n = (x.name || '').trim();
+      const key = n.toUpperCase().replace(/[^A-Z0-9]/g,'');
+      if(!n || x.amount <= 0 || /MULTIPLE (FOREIGN )?RECIPIENTS|REDACTED|MISCELLANEOUS FOREIGN/i.test(n) || seen.has(key)) return false;
+      seen.add(key); return true;
+    });
+    if(!rows.length){ status.textContent = 'No contractors matched. Try fewer or broader keywords, a 4-digit code, or no state.'; return; }
+    const money = a => a >= 1e9 ? `$${(a/1e9).toFixed(1)}B` : a >= 1e6 ? `$${(a/1e6).toFixed(1)}M` : `$${Math.max(1, Math.round(a/1e3))}K`;
+    ta.value = rows.map(x => `${x.name.trim()} | ${money(x.amount)}`).join('\n');
+    status.textContent = `${rows.length} companies pulled${j.page_metadata && j.page_metadata.hasNext ? ' (more exist; raise the count to see them)' : ''}. Dollar figures are matching federal contract spending over 3 years. Remove any you don't want.`;
+    renderAll();
+  } catch(e){ status.textContent = GOV_FAIL; }
+  finally { btn.disabled = false; }
+});
+
+
 // --- Section 2: Bulk Company Pull ---
 const bulkPromptTextEl = document.getElementById('bulkPromptText');
 
@@ -832,26 +1118,27 @@ function buildBulkPrompt(){
   if(companies) lines.push(`- Company/companies I already know (use these as seeds for discovery, and include them in the output too): ${companies}`);
   if(industry) lines.push(`- Industry / field (plain language): ${industry}`);
   if(naics) lines.push(`- NAICS code(s) I already know: ${naics}`);
+  govInputLines().forEach(l => lines.push(l));
   if(exclude) lines.push(`- Exclude these companies entirely, even if they'd otherwise match: ${exclude}`);
   if(companySize) lines.push(`- Company size filter: only include companies matching "${companySize}" — exclude companies outside this size band, best effort, don't spend heavy research confirming exact headcount`);
   if(zip) lines.push(`- Location filter: only include companies headquartered within ${radius} miles of ZIP code ${zip}, best effort`);
   lines.push(`- Target list size: ${bulkSize} — go this wide since there's no per-company deep research cost here. If the seed/industry genuinely can't support this many distinct real companies, say so and give me what you can actually find rather than padding the list with weak or duplicate matches.`);
   lines.push("");
-  lines.push(`Discovery method — do NOT rely on NAICS codes as the search mechanism; a code alone is far too broad to use as a filter (it would return any IT/consulting business in North America) and there is no bulk, robots-allowed public source that returns "every company under code X" (SAM.gov's search blocks automated access; Census.gov has no company directory, only code definitions). Instead, discover companies via:`);
-  lines.push(`  1. Competitor/alternative cascade — for each seed company I named, search "[company] competitors" and "[company] alternatives," and repeat outward for companies you find this way too.`);
-  lines.push(`  2. Analyst & category sources — Gartner Magic Quadrant / Forrester Wave entries, G2/Capterra category pages, or equivalent category-leader lists relevant to this space.`);
-  lines.push(`  3. Conference exhibitor/sponsor lists — relevant industry conferences and trade shows often publish exhibitor or sponsor lists that are a strong signal for "real company actively in this space."`);
-  lines.push(`  4. Live job-posting search — searching for the kind of role tied to my industry/purpose surfaces companies actively hiring in this space.`);
-  lines.push(`NAICS codes are a tag applied AFTER a company is found this way, not a search filter: for each company, do a quick best-guess single NAICS code (don't spend real research effort verifying it — if you can't confidently guess one, leave it blank rather than forcing a wrong code). If you have live access to a NAICS-filterable data source that's actually queryable in this context (for example the free, public USASpending.gov API, which returns real federal-contract-recipient company names filtered by NAICS code, unlike SAM.gov's blocked search UI), you may use it as one more discovery channel — but note plainly which companies came from it if so, since it only covers companies with a federal-contracting footprint and will miss most private-sector-only firms.`);
+  lines.push(`Discovery method — use every source below that applies, not just the first few. Keep each check quick:`);
+  discoveryLines().forEach(l => lines.push(l));
+  lines.push(`For each company, tag a quick best-guess single NAICS code. Don't spend real effort verifying it, and leave it blank rather than forcing a wrong one.`);
   lines.push("");
   lines.push(`For each company, include only these columns — flat data, no research beyond what's needed to fill these in:`);
   lines.push(`1. Company — legal/common name`);
   lines.push(`2. Website`);
   lines.push(`3. Inferred NAICS Code — single best-guess code, or blank if you can't confidently guess one`);
   lines.push(`4. What They Do — one line, plain language`);
-  lines.push(`5. Source — the search/page that surfaced this company, so I can spot-check quality`);
+  lines.push(`5. Location / Size — HQ city and state plus employee count, only if a source you already have shows them. Otherwise blank`);
+  lines.push(`6. Source — every search, page or file that surfaced this company, so I can spot-check quality. List the strongest first`);
   lines.push("");
   lines.push(`Format the result as a plain Excel workbook (.xlsx) — a header row, one row per company, reasonable column widths. No color-coding, no formulas, no extra tabs, no scoring — this is meant to be scanned and pruned quickly in Excel, not a finished deliverable. Once I've deleted the rows I don't want, I'll paste the Company column from what's left into a separate follow-up prompt for full research on just those companies.`);
+  lines.push("");
+  lines.push(`In your reply (not in the file), list each discovery source you tried, how many companies it added, and any that were blocked or came back empty.`);
 
   return lines.join("\n");
 }
@@ -937,6 +1224,10 @@ document.getElementById('downloadBtn').addEventListener('click', () => {
 document.getElementById('resetBtn').addEventListener('click', () => {
   if(!confirm('Clear all fields on the form?')) return;
   document.querySelectorAll('input[type=text], textarea').forEach(el => el.value = '');
+  document.querySelectorAll('input[type=checkbox], input[type=radio]').forEach(el => { el.checked = el.defaultChecked; });
+  document.getElementById('govMax').value = '50';
+  document.getElementById('deptPer').value = '5';
+  ['naicsSearchStatus','govPullStatus','naicsResults','loadMainStatus','loadBulkStatus','loadEnrichStatus','loadDeptStatus'].forEach(id => { document.getElementById(id).textContent = ''; });
   document.getElementById('radiusMiles').value = '100';
   document.getElementById('tier1Size').value = '25';
   document.getElementById('tier2Size').value = '75';
@@ -956,8 +1247,9 @@ document.getElementById('resetBtn').addEventListener('click', () => {
   document.getElementById('bulkSize').value = '75-100';
   toggleMaAngleField();
   toggleScopeFields();
-  render();
-  bulkRender();
+  renderAll();
+  enrichRender();
+  deptRender();
 });
 
 toggleScopeFields();
@@ -968,49 +1260,104 @@ bulkRender();
 const enrichPromptTextEl = document.getElementById('enrichPromptText');
 const enrichCountHintEl = document.getElementById('enrichCountHint');
 
+const ENRICH_FILES = [
+  { id:'exRecs', name:'Recommendations_Received.csv and Recommendations_Given.csv' },
+  { id:'exEndorse', name:'Endorsement_Received_Info.csv and Endorsement_Given_Info.csv' },
+  { id:'exInvites', name:'Invitations.csv' },
+  { id:'exHistory', name:'Positions.csv and Education.csv (my own history)' },
+  { id:'exJobs', name:'Job Applications.csv and Saved Jobs.csv' },
+  { id:'exFollows', name:'Company Follows.csv' },
+  { id:'exContacts', name:'Address book export (LinkedIn, Google or Outlook)' },
+  { id:'exLookup', name:'My list of who works where' },
+];
+const EXPORT_TEXT = {
+  new: 'new format only (downloaded December 20, 2026 or later: names, profile URLs and connection dates, with no company or title)',
+  old: 'old format only (downloaded before December 20, 2026: includes Company and Position)',
+  both: 'both an old-format file (with Company and Position) and a newer one (without them)',
+};
+function enrichList(){ return val('enrichCompanies').split('\n').map(s => s.trim()).filter(Boolean); }
+function peopleSearchUrl(q, degree){
+  return `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(q)}&network=${encodeURIComponent('["' + degree + '"]')}&origin=FACETED_SEARCH`;
+}
+// "EY (Ernst & Young)" searches better as EY
+function searchName(c){ return c.replace(/\s*\(.*?\)\s*/g,' ').trim() || c; }
+
 function buildEnrichPrompt(){
-  const raw = val('enrichCompanies');
-  const list = raw.split('\n').map(s => s.trim()).filter(Boolean);
+  const list = enrichList();
   if(list.length === 0) return null;
   const withMsgs = radioVal('enrichFiles') !== 'connections';
+  const exp = radioVal('enrichExport') || 'new';
+  const files = ENRICH_FILES.filter(f => checked(f.id));
+  const has = id => checked(id);
+  const role = val('enrichRole');
+  const people = val('enrichPeople').split('\n').map(s => s.trim()).filter(Boolean);
 
   let lines = [];
-  lines.push(`Please execute this task directly — match now and build the workbook, rather than describing your plan first or asking permission. If you can't read Connections.csv, say so plainly and stop rather than guessing at contacts.`);
+  lines.push(`Please execute this task directly — match now and build the workbook, rather than describing your plan first or asking permission. If you can't read Connections.csv, say so plainly${people.length ? ', then continue with the people I listed below' : ' and stop rather than guessing at contacts'}.`);
   lines.push("");
-  if(withMsgs){
-    lines.push(`Files attached to this message (from my LinkedIn data export): Connections.csv (my connections) and messages.csv (my LinkedIn message history).`);
-  } else {
-    lines.push(`File attached to this message (from my LinkedIn data export): Connections.csv (my connections) only. I'm not attaching my messages, so skip everything that depends on message history.`);
-  }
+  lines.push(withMsgs
+    ? `Files attached to this message (from my LinkedIn data export): Connections.csv (my connections) and messages.csv (my LinkedIn message history).`
+    : `File attached to this message (from my LinkedIn data export): Connections.csv (my connections). I'm not attaching my messages, so skip everything that depends on message history.`);
+  lines.push(`Connections.csv format: ${EXPORT_TEXT[exp]}. Check the header yourself and trust the file over this line.`);
+  if(files.length) lines.push(`Other files attached: ${files.map(f => f.name).join('; ')}`);
+  if(role) lines.push(`Role or function I'm targeting: ${role}`);
   lines.push("");
   lines.push(`Cross-reference my attached LinkedIn Connections.csv against this list of target companies, to help me find warm introduction paths:`);
   lines.push("");
   list.forEach(c => lines.push(`- ${c}`));
   lines.push("");
-  lines.push(`Reading the file${withMsgs ? 's' : ''}:`);
-  lines.push(`- LinkedIn's Connections.csv usually starts with a few "Notes:" lines before the real header row (First Name, Last Name, URL, Email Address, Company, Position, Connected On) — skip down to that header. Column names can vary slightly between exports; match them by meaning.`);
-  if(withMsgs){
-    lines.push(`- messages.csv has one row per message (CONVERSATION ID, CONVERSATION TITLE, FROM, SENDER PROFILE URL, TO, RECIPIENT PROFILE URLS, DATE, SUBJECT, CONTENT, FOLDER). RECIPIENT PROFILE URLS can hold several comma-separated URLs (group conversations).`);
+  if(people.length){
+    lines.push(`People I looked up on LinkedIn myself (Company | Name | Title | degree | mutual connection; later fields may be missing):`);
+    people.forEach(p => lines.push(`* ${p}`));
+    lines.push("");
   }
-  lines.push(`- This is a large-file task — use code to read, match, and build the workbook rather than reading the files by eye.`);
+  lines.push(`Background you need: on December 20, 2026 LinkedIn removed Company, Position and Email Address from the Connections export. A new-format file can't say where anyone works, so the employer has to come from other evidence.`);
+  lines.push("");
+  lines.push(`Reading the files (use code for all of this; don't read large files by eye):`);
+  lines.push(`- Connections.csv usually starts with a few "Notes:" lines before the real header row. Old header: First Name, Last Name, URL, Email Address, Company, Position, Connected On. New header: First Name, Last Name, URL, Connected On. Column names vary slightly between exports; match them by meaning.`);
+  if(exp === 'both') lines.push(`- Join the two Connections files on profile URL (lowercase, drop any trailing slash or query string). Take Company and Position from the old file, and keep people who appear in only one file.`);
+  if(withMsgs) lines.push(`- messages.csv has one row per message (CONVERSATION ID, CONVERSATION TITLE, FROM, SENDER PROFILE URL, TO, RECIPIENT PROFILE URLS, DATE, SUBJECT, CONTENT, FOLDER). RECIPIENT PROFILE URLS can hold several comma-separated URLs (group conversations).`);
+  if(files.length) lines.push(`- For the other files, read the header row and match columns by meaning. If a file is missing or empty, note it and carry on.`);
+  lines.push(`- Join people on profile URL wherever both files have one. Fall back to full name only when the name is unique in Connections.csv, and say so in Match Note.`);
+  lines.push("");
+  lines.push(`Working out where each person works — use the best evidence available, in this order:`);
+  let r = 1;
+  if(people.length || has('exLookup')) lines.push(`${r++}. ${[people.length ? 'the people I listed above' : '', has('exLookup') ? 'my attached list of who works where' : ''].filter(Boolean).join(' and ')}. I checked these myself. High confidence.`);
+  lines.push(`${r++}. Company and Position in an old-format Connections.csv. High for a plain match, Medium for a clear variant. Evidence date = the latest "Connected On" date in that file, unless the file name gives an export date.`);
+  if(has('exRecs') || has('exContacts')) lines.push(`${r++}. ${[has('exRecs') ? 'company or title in the recommendations files' : '', has('exContacts') ? 'company or title in my address book' : ''].filter(Boolean).join(', or ')}. Medium at most, because it may be out of date.`);
+  if(withMsgs || has('exInvites')) lines.push(`${r++}. The person's own words in ${[withMsgs ? 'a message' : '', has('exInvites') ? 'an invitation note' : ''].filter(Boolean).join(' or ')}, such as a signature or "I lead OT services at Acme". Low if older than 12 months, otherwise Medium. Quote the few words you relied on in Match Note. A message that only mentions a company is not evidence that the sender works there.`);
+  lines.push(`Never infer an employer from a name, a profile URL or your own memory, and don't look individuals up on the web for this task. If nothing shows where someone works, leave them unplaced.`);
   lines.push("");
   lines.push(`Matching rules:`);
-  lines.push(`- For each target company, find connections whose Company field matches it — including a clear variant (subsidiary, regional entity, former name, common abbreviation, parent/holding company). Match short names like "EY", "ABB", or "IBM" as whole words only, so they don't hit inside other words.`);
-  lines.push(`- Current or Former: LinkedIn's export only lists each connection's current employer. Mark someone Former only when the data itself says so (e.g. Company reads "Ex EY", or Position says "Retired" or "Former"); otherwise Current. A former employee can still be a useful warm intro, but it's a different kind of connection than someone there now, so don't blend the two.`);
-  lines.push(`- Match Confidence: High (the Company field names the target, or a regional entity of it), Medium (clear variant — subsidiary, affiliate, parent, acquired company — or a former employee), or Low (plausible but uncertain, e.g. a similar name or ambiguous abbreviation).`);
-  lines.push(`- Only use what's actually in the file${withMsgs ? 's' : ''} I attached — don't fabricate a contact, and don't guess someone into a company they aren't actually listed against.`);
+  lines.push(`- Match each target company including clear variants (subsidiary, regional entity, former name, common abbreviation, parent company). Match short names like "EY", "ABB" or "IBM" as whole words only.`);
+  lines.push(`- Current or Former: Former only when the evidence says so (for example "Ex EY" or "Retired"). If the evidence is more than 12 months old, write "Current (verify)".`);
+  lines.push(`- Match Confidence: High (evidence names the target or a regional entity), Medium (clear variant, former employee, or a second-hand source), Low (plausible but uncertain).`);
+  lines.push(`- Only use what's in the files${people.length ? ' and list' : ''} I gave you. Don't fabricate a contact.`);
+  lines.push("");
+  lines.push(`Warmth score (0-10, for each matched contact), so I know who to contact first. Add the points that apply, cap at 10, and list them in Warmth Reason:`);
+  if(withMsgs) lines.push(`- We've both written messages: +3. Only they have written: +2. Any message in the last 12 months: +1.`);
+  if(has('exRecs')) lines.push(`- A recommendation in either direction: +3.`);
+  if(has('exEndorse')) lines.push(`- An endorsement in either direction: +1.`);
+  if(has('exHistory')) lines.push(`- Shared history: +2 if evidence shows we had the same employer or school. If we only connected while I worked somewhere, write "Connected during my time at X" in Shared History and add +1; that's a hint, not proof.`);
+  if(has('exInvites')) lines.push(`- An invitation with a personal note: +1.`);
+  lines.push(`- 1st-degree connection: +1. The score measures the relationship, not how senior the person is.`);
   lines.push("");
   lines.push(`Build a formatted Excel workbook (.xlsx) with these tabs, in this order:`);
   lines.push("");
-  const sumCols = withMsgs
-    ? `Target Company, Contacts Matched, Current, Former, High Confidence, Medium Confidence, Low Confidence, Connections Messaged, Your Move, Awaiting Reply, Never Messaged, Total Messages, Last Message`
-    : `Target Company, Contacts Matched, Current, Former, High Confidence, Medium Confidence, Low Confidence`;
-  lines.push(`1. "Summary" — one row per target company, in my list order. Columns: ${sumCols}. Use live COUNTIFS/SUMIFS formulas that point at the other tabs (not typed-in numbers), and add a TOTAL row. Below the table, add a few short notes on how matching worked${withMsgs ? ' and the date range the message export covers' : ''}.${withMsgs ? ' "Your Move" counts the "Your move" and "They reached out" statuses; "Awaiting Reply" counts the "Awaiting their reply" and "You reached out" statuses (see tab 3).' : ''}`);
+  let t = 1;
+  const sumCols = ['Target Company','Contacts Matched','Current','Former','High Confidence','Medium Confidence','Low Confidence','Warmest Contact','Top Warmth'];
+  if(withMsgs) sumCols.push('Connections Messaged','Your Move','Awaiting Reply','Never Messaged','Total Messages','Last Message');
+  if(has('exJobs')) sumCols.push('Applications','Last Applied','Saved Jobs');
+  if(has('exFollows')) sumCols.push('I Follow Them');
+  sumCols.push('Best Next Step');
+  lines.push(`${t++}. "Summary" — one row per target company, in my list order. Columns: ${sumCols.join(', ')}. Use live formulas (COUNTIFS, SUMIFS, MAXIFS) pointing at the other tabs for the counts, and add a TOTAL row. "Current" includes "Current (verify)". Best Next Step is one short sentence, such as "Reply to Jane Smith" or "No contacts yet: run the 2nd-degree search".${withMsgs ? ' "Your Move" counts the "Your move" and "They reached out" statuses; "Awaiting Reply" counts the "Awaiting their reply" and "You reached out" statuses.' : ''} Below the table, note which files you used, their dates, how many connections have a known employer and how many don't.`);
   lines.push("");
-  lines.push(`2. "Contact Matches" — target companies mapped to my connections. Exactly these columns, in this order: Company, Matched Contact Name, Contact's Title, Contact's LinkedIn Profile URL, Current or Former, Match Confidence, Company as Listed in CSV, Match Note. One row per matched contact, grouped by company in my list order (High before Medium before Low, then by name). If a target company has no matching contact, still include one row for it with "No match found" in Matched Contact Name and "No contact in the CSV lists this company" in Match Note, so I can see coverage across my full list. Use Match Note to explain anything that isn't a plain exact match (subsidiary, regional entity, parent company, "Ex" employer, etc.).`);
+  lines.push(`${t++}. "Contact Matches" — columns in this order: Company, Matched Contact Name, Contact's Title, Contact's LinkedIn Profile URL, Current or Former, Match Confidence, Company as Listed in Source, Evidence Source, Evidence Date, Warmth, Warmth Reason, Role Relevance, Shared History, Match Note. Group by company in my list order, warmest first. Role Relevance is one of: Likely hiring manager, Same function, Recruiter / HR, Executive, Other, Unknown (no title)${role ? ` — judged against "${role}"` : ''}. If a target company has no match, include one row with "No match found". 2nd-degree people don't belong here; they go in Intro Paths.`);
+  lines.push("");
+  lines.push(`${t++}. "Outreach Msg" — current contacts with High or Medium confidence, warmest first. Columns A-C must be exactly Company, Contact Name, Title, because I paste those three into another tool (Outreach Message Builder). Then: Warmth, ${withMsgs ? 'Message Status, ' : ''}Suggested Connection Type, Opening Angle. Suggested Connection Type is one of: "Direct — former employer / colleague", "Existing LinkedIn connection", "Referral from a mutual contact". Opening Angle is one factual line drawn from the evidence (a past conversation, a shared employer, a recommendation); leave it blank if there isn't one.`);
   if(withMsgs){
     lines.push("");
-    lines.push(`3. "Target Connections" — one row per matched contact with their message history rolled up. Columns: Target Company, Name, Position, Company (LinkedIn), Connected On, Email, Profile URL, Conversations, Msgs Sent, Msgs Received, First Message, Last Message, Last From, Status, Last Message Preview (first ~300 characters), Match Note. Within each company, sort by most recent message first. Status is exactly one of:`);
+    lines.push(`${t++}. "Target Connections" — one row per matched 1st-degree contact with message history rolled up. Columns: Target Company, Name, Position, Company (as evidenced), Connected On, Profile URL, Conversations, Msgs Sent, Msgs Received, First Message, Last Message, Last From, Status, Last Message Preview (first ~300 characters), Match Note. Within each company, most recent message first. Status is exactly one of:`);
     lines.push(`   - "Never messaged" — no messages either way`);
     lines.push(`   - "You reached out - no reply yet" — only I have sent messages`);
     lines.push(`   - "They reached out - no reply from you" — only they have sent messages`);
@@ -1018,22 +1365,58 @@ function buildEnrichPrompt(){
     lines.push(`   - "Your move - they replied last" — we've both written, and they sent the last message`);
     lines.push(`   Shade the Status cell light orange for "Your move" and "They reached out", and light yellow for "Awaiting their reply" and "You reached out".`);
     lines.push("");
-    lines.push(`4. "Messages" — every message from conversations that include a matched contact. Columns: Target Company, Connection, Date (UTC), Direction (Sent/Received), From, To, Conversation Title, Message, Folder, Conversation ID. Sort by company (my list order), then contact, then date. Cut any Message longer than 32,000 characters (Excel's cell limit).`);
+    lines.push(`${t++}. "Messages" — every message from conversations that include a matched contact. Columns: Target Company, Connection, Date (UTC), Direction (Sent/Received), From, To, Conversation Title, Message, Folder, Conversation ID. Sort by company, contact, then date. Cut any Message longer than 32,000 characters.`);
     lines.push("");
-    lines.push(`How to link messages to connections: join on LinkedIn profile URL, not on name — compare each connection's URL against SENDER PROFILE URL and every URL in RECIPIENT PROFILE URLS (lowercase both, drop any trailing slash). My own profile is the URL that appears in nearly every conversation; treat messages from it as Sent and everything else as Received. A group conversation counts toward every matched connection in it.`);
+    lines.push(`Linking messages: compare each connection's URL against SENDER PROFILE URL and every URL in RECIPIENT PROFILE URLS (lowercase, no trailing slash). My own profile is the URL that appears in nearly every conversation; messages from it are Sent, everything else is Received. A group conversation counts toward every matched connection in it. If messages.csv is missing or unreadable, don't stop: skip the messaging columns and tabs, build the rest, and tell me.`);
+  }
+  if(people.some(p => /\b2nd\b/i.test(p)) ){
     lines.push("");
-    lines.push(`If messages.csv turns out to be missing or unreadable, don't stop: still build the Summary (without the messaging columns) and Contact Matches tabs from Connections.csv alone, skip tabs 3–4, and tell me.`);
+    lines.push(`${t++}. "Intro Paths" — one row per 2nd-degree person I listed. Columns: Target Company, Who I Want to Reach, Their Title, Mutual Connection, Mutual's Warmth, Suggested Ask. Use only mutual connections I named, and find each one in Connections.csv. If I named none, write "Open their profile to see mutual connections".`);
   }
   lines.push("");
+  lines.push(`${t++}. "Unplaced Connections" — connections whose employer isn't known, warmest first, up to 200. Columns: Name, Profile URL, Connected On, Warmth, Warmth Reason, Company (I fill in), Title (I fill in). Shade the last two columns light yellow. I'll look these people up and attach this tab next time, so keep the column names exactly as written. If everyone has a known employer, say so in the tab.`);
+  lines.push("");
+  lines.push(`${t++}. "Next Searches" — one row per target company, fewest contacts first. Columns: Target Company, Contacts Matched, 1st-Degree Search, 2nd-Degree Search, Recruiter Search. The three searches are HYPERLINK() formulas using these patterns, with the company name URL-encoded (use the short name when mine has brackets, such as EY for "EY (Ernst & Young)"):`);
+  lines.push(`   1st: https://www.linkedin.com/search/results/people/?keywords=COMPANY&network=%5B%22F%22%5D&origin=FACETED_SEARCH`);
+  lines.push(`   2nd: https://www.linkedin.com/search/results/people/?keywords=COMPANY${role ? '%20ROLE' : ''}&network=%5B%22S%22%5D&origin=FACETED_SEARCH${role ? ' (ROLE = a short form of the role I gave)' : ''}`);
+  lines.push(`   Recruiter: https://www.linkedin.com/search/results/people/?keywords=COMPANY%20recruiter&network=%5B%22F%22%2C%22S%22%5D&origin=FACETED_SEARCH`);
+  lines.push(`   Note at the top of the tab that these only open a LinkedIn search, and that setting the "Current companies" filter there removes people who merely mention the company.`);
+  lines.push("");
   lines.push(`Formatting: bold header row with a dark fill, frozen header row, autofilter, sensible column widths, wrapped text for long cells, clickable LinkedIn profile URLs, and real Excel dates. If you can't create a file in this context, give me the Summary and Contact Matches as clearly organized tables in your reply instead. This is a standalone follow-up step; it doesn't rebuild or modify any tracker from a separate conversation.`);
+  lines.push("");
+  lines.push(`In your reply, give me the three people to contact first and why, then the target companies with no contact. If most connections couldn't be placed, say that plainly and tell me which file or lookup would help most.`);
 
   return lines.join("\n");
+}
+
+function renderEnrichLinks(){
+  const box = document.getElementById('enrichLinks');
+  const list = enrichList();
+  box.textContent = '';
+  if(!list.length){
+    const s = document.createElement('span'); s.className = 'hint'; s.textContent = 'Add target companies above to see links here.';
+    box.appendChild(s); return;
+  }
+  const role = val('enrichRole');
+  list.slice(0, 40).forEach(c => {
+    const n = searchName(c);
+    const row = document.createElement('div'); row.className = 'link-row';
+    const b = document.createElement('b'); b.textContent = c; row.appendChild(b);
+    [['People I know', n, 'F'], ['One step away', role ? `${n} ${role}` : n, 'S'], ['Recruiters', `${n} recruiter`, 'S']].forEach(([label, q, d]) => {
+      const a = document.createElement('a');
+      a.href = peopleSearchUrl(q, d); a.target = '_blank'; a.rel = 'noopener'; a.textContent = label;
+      a.setAttribute('aria-label', `${label} at ${c}`);
+      row.appendChild(a);
+    });
+    box.appendChild(row);
+  });
 }
 
 function enrichRender(){
   const raw = val('enrichCompanies');
   const list = raw.split('\n').map(s => s.trim()).filter(Boolean);
   const prompt = buildEnrichPrompt();
+  renderEnrichLinks();
   if(prompt === null){
     enrichPromptTextEl.innerHTML = '<span id="enrichPlaceholder">Paste your top 25 companies from the Target Company spreadsheet above to see this prompt appear here.</span>';
   } else {
@@ -1048,8 +1431,8 @@ function enrichRender(){
   }
 }
 
-document.getElementById('enrichCompanies').addEventListener('input', enrichRender);
-document.querySelectorAll('input[name="enrichFiles"]').forEach(el => {
+document.querySelectorAll('#enrichRow input, #enrichRow textarea').forEach(el => {
+  el.addEventListener('input', enrichRender);
   el.addEventListener('change', enrichRender);
 });
 
@@ -1085,12 +1468,23 @@ const deptPromptTextEl = document.getElementById('deptPromptText');
 const deptCountHintEl = document.getElementById('deptCountHint');
 const DEPT_COMPANY_CAP = 15;
 
+const DEPT_TYPES = [
+  { id:'dtLeader', name:'Likely hiring managers', how:'lead the practice, department or team (Director, Practice Lead, VP, Partner, Managing Director)' },
+  { id:'dtRecruiter', name:'Recruiters', how:'talent acquisition staff who cover this function, business line or region' },
+  { id:'dtPeer', name:'Peers', how:'do this work today at or near my level' },
+  { id:'dtExec', name:'Executive sponsors', how:'sit one or two levels above the team' },
+];
 function buildDeptPrompt(){
   const raw = val('deptCompanies');
   const list = raw.split('\n').map(s => s.trim()).filter(Boolean).slice(0, DEPT_COMPANY_CAP);
   const role = val('deptRole');
   const adjacent = radioVal('deptAdjacent') === 'no' ? 'No' : 'Yes';
   if(list.length === 0 || !role) return null;
+  const alt = val('deptAlt'), loc = val('deptLocation'), common = val('deptCommon').replace(/\s*\n\s*/g, '; ');
+  let types = DEPT_TYPES.filter(t => checked(t.id));
+  if(!types.length) types = [DEPT_TYPES[0]];
+  const per = document.getElementById('deptPer').value;
+  const has3 = checked('deptHas3');
 
   let lines = [];
   lines.push(`Please execute this task directly using web search — search now, rather than describing your plan first or asking permission.`);
@@ -1098,28 +1492,66 @@ function buildDeptPrompt(){
   lines.push(`I'm researching named individuals at specific companies who work in or near a target department/role, to identify potential networking contacts. This should use live web search (LinkedIn profiles, company team/leadership pages, press releases, case studies, job postings) — not your training data alone, since roles and org structures change.`);
   lines.push("");
   lines.push(`Target role/department: ${role}`);
+  if(alt) lines.push(`Other names for this role: ${alt}`);
+  lines.push(`People I want to find: ${types.map(t => t.name).join('; ')}`);
+  lines.push(`People per company: up to ${per}`);
+  if(loc) lines.push(`Preferred location: ${loc}`);
+  if(common) lines.push(`My past employers, schools and associations: ${common}`);
+  if(has3) lines.push(`Attached: my Section 3 LinkedIn workbook (people I already know).`);
   lines.push("");
   lines.push(`Target companies (one per line):`);
   list.forEach(c => lines.push(`- ${c}`));
   lines.push("");
   lines.push(`Include adjacent teams: ${adjacent}`);
   lines.push("");
-  lines.push(`For each target company, search for named individuals whose title or team matches the target role/department, using this tiering:`);
+  lines.push(`Step 1 — Learn what each company calls this team. Before looking for people, check its service or practice page and one or two current job postings. Note the team's real name, the titles it uses and, if stated, who the role reports to. Build 4 to 8 title variants per company from ${alt ? 'my wording, ' : ''}the company's wording and common synonyms.`);
+  lines.push("");
+  lines.push(`Step 2 — Search each company from several angles. Don't stop after one search, and don't call a company empty until you've tried at least five of these:`);
+  lines.push(`  a. LinkedIn profiles in search results: "[company]" "[title variant]" linkedin, for at least three variants`);
+  lines.push(`  b. The company's own leadership, team, practice and author pages`);
+  lines.push(`  c. Conference speakers and panels, webinars and podcasts in this field, this year and last`);
+  lines.push(`  d. Articles, white papers and case studies with a named author or quoted expert`);
+  lines.push(`  e. Press releases and news about hires, promotions and new practices`);
+  lines.push(`  f. Association boards, standards committees and working groups`);
+  lines.push(`  g. Recruiters: "[company]" "talent acquisition" or "recruiter" with the function or region, plus any recruiter named on a current posting`);
+  lines.push(`LinkedIn itself usually can't be opened by an AI tool, so rely on what public search results show. Don't try to get around its sign-in.`);
+  lines.push("");
+  lines.push(`Step 3 — Label how close each person is to the target role:`);
   lines.push(`- Tier 1 (Exact): title or team name matches the target role/department directly.`);
   lines.push(`- Tier 2 (Adjacent): same general practice area, broader scope than the target.`);
   lines.push(`- Tier 3 (Umbrella): parent practice or risk/functional area likely overseeing the target area.`);
-  lines.push("");
   if(adjacent === 'No'){
-    lines.push(`Include adjacent teams is set to No — return Tier 1 exact matches only. If a company has no Tier 1 matches, say so rather than substituting a lower tier.`);
+    lines.push(`Include adjacent teams is set to No — return Tier 1 exact matches only${types.some(t => t.id === 'dtRecruiter') ? ' (recruiters are exempt; label them "Recruiter" instead of a tier)' : ''}. If a company has no Tier 1 matches, say so rather than substituting a lower tier.`);
   } else {
-    lines.push(`Include adjacent teams is set to Yes — return Tier 1 first for each company, then include Tier 2 and Tier 3 matches when Tier 1 is thin or empty, always labeled clearly with their tier. Never blend tiers without marking them.`);
+    lines.push(`Return Tier 1 first, then Tier 2 and Tier 3 when Tier 1 is thin, always labeled.${types.some(t => t.id === 'dtRecruiter') ? ' Label recruiters "Recruiter" instead of a tier.' : ''}`);
   }
   lines.push("");
-  lines.push(`For each match found, report: Company, Matched Person's Name, Title, Department/Team (as stated in the source), Match Tier, Source (e.g. LinkedIn profile, company page, case study, press release), and a Confidence rating (High/Medium/Low) reflecting how directly the source confirms current department membership. Never fabricate a name, title, or team — if you cannot confirm a detail, state that explicitly rather than guessing.`);
+  lines.push(`Who counts:`);
+  types.forEach(t => lines.push(`- ${t.name}: ${t.how}`));
   lines.push("");
-  lines.push(`If a target company has no usable public results, still include it as "No public matches found" rather than omitting it.`);
+  lines.push(`Step 4 — Check each person before including them:`);
+  lines.push(`- Are they still there? Find the most recent dated evidence and record its date. If it's more than 12 months old, or a newer source shows another employer, mark Employment Status "Verify first" or leave them out.`);
+  lines.push(`- Confidence: High = two independent sources agree, or the company's own current page names them. Medium = one good source from the last 12 months. Low = one older or indirect source.`);
+  lines.push(`- Make sure it's the right person. For common names, match employer plus field or location. If you can't, leave them out.`);
+  lines.push(`- Never fabricate a name, title or team, and don't guess an email address. Collect professional information only: no home addresses, personal phone numbers or personal emails.`);
+  if(loc) lines.push(`- Prefer people in or covering ${loc}. Still include a strong Tier 1 match elsewhere and note the location.`);
+  if(common) lines.push(`- Common Ground: note any past employer, school or association that a source shows we share. Leave it blank if nothing shows it.`);
+  if(has3) lines.push(`- Compare every person, by profile URL and then name, with my attached workbook. If I already know them, write "1st-degree" and their warmth score in Known To Me. If I know someone else at that company, name the warmest one as a possible introducer.`);
   lines.push("");
-  lines.push(`Format the result as a formatted Excel workbook (.xlsx) — or a clearly organized table in your reply if you can't create a file — with one row per matched person, grouped by company and sorted by tier. This is a standalone task; it doesn't rebuild or modify any tracker from a separate conversation, but the columns are laid out so the rows can be pasted directly into a tracker's "Key Contacts / Priority Titles" column afterward.`);
+  lines.push(`Build a formatted Excel workbook (.xlsx) with these tabs:`);
+  lines.push("");
+  const cols = ['Company','Name','Title','Department/Team (as stated in the source)','Contact Type','Match Tier','Location','Employment Status (Current / Verify first)','Evidence Date','Confidence','LinkedIn or Profile URL','Source URL(s)','Conversation Hook'];
+  if(common) cols.push('Common Ground');
+  if(has3) cols.push('Known To Me','Possible Introducer');
+  lines.push(`1. "Contacts" — one row per person, grouped by company, hiring managers first. Columns: ${cols.join(', ')}. Conversation Hook is one specific public item, such as a talk, article or project, with its link; leave it blank if there isn't one. If a company has no usable results, include one row reading "No public matches found".`);
+  lines.push("");
+  lines.push(`2. "Outreach Msg" — only current people with High or Medium confidence. Columns A-C must be exactly Company, Contact Name, Title, because I paste those three into another tool (Outreach Message Builder). Then: Contact Type, Opening Angle (from Conversation Hook${common ? ' or Common Ground' : ''}). Put the best first contact at each company first.`);
+  lines.push("");
+  lines.push(`3. "Coverage" — one row per target company. Columns: Target Company, Team Name There, Title Variants Searched, ${types.map(t => t.name + ' Found').join(', ')}, Angles Tried, What's Missing, LinkedIn Search. LinkedIn Search is a HYPERLINK() formula to https://www.linkedin.com/search/results/people/?keywords=COMPANY%20TITLE&origin=GLOBAL_SEARCH_HEADER with the company and its best title variant URL-encoded, so I can fill gaps by hand.`);
+  lines.push("");
+  lines.push(`Formatting: bold header row with a dark fill, frozen header, autofilter, sensible widths, wrapped text, clickable links. If you can't create a file, give me the Contacts table in your reply. This is a standalone task; it doesn't rebuild or modify any tracker from a separate conversation, but the names and titles can be pasted into a tracker's "Key Contacts / Priority Titles" column afterward.`);
+  lines.push("");
+  lines.push(`In your reply, name the best first contact at each company in one line, then list the companies where you came up short.`);
 
   return lines.join("\n");
 }
@@ -1141,9 +1573,8 @@ function deptRender(){
   }
 }
 
-document.getElementById('deptCompanies').addEventListener('input', deptRender);
-document.getElementById('deptRole').addEventListener('input', deptRender);
-document.querySelectorAll('input[name="deptAdjacent"]').forEach(el => {
+document.querySelectorAll('#deptRow input, #deptRow textarea, #deptRow select').forEach(el => {
+  el.addEventListener('input', deptRender);
   el.addEventListener('change', deptRender);
 });
 
@@ -1215,11 +1646,15 @@ const SECTION1_ANCHORS = [
   { prefix: '- Company/companies I already know (use these as seeds for discovery, and include them in the output too): ', key: 'companies' },
   { prefix: '- Industry / field (plain language): ', key: 'industry' },
   { prefix: '- NAICS code(s) I already know: ', key: 'naics' },
+  { prefix: '- Government contract keywords: ', key: 'govKeywords' },
+  { prefix: '- Government search state(s): ', key: 'govStates' },
+  { prefix: '- Federal contractors I already pulled from USAspending.gov (name | contract dollars over 3 years; candidates only, not yet checked for fit):', key: 'govCandidates' },
+  { prefix: '- Company list files attached to this message: ', key: 'govFiles' },
   { prefix: "- Exclude these companies entirely, even if they'd otherwise match: ", key: 'exclude' },
   { prefix: '- Company size filter: ', key: 'companySizeRaw' },
   { prefix: '- Location filter: ', key: 'locationRaw' },
   { prefix: '- Target list size: ', key: 'bulkSizeRaw' },
-  { prefix: 'Discovery method — do NOT rely on NAICS codes as the search mechanism', key: null },
+  { prefix: 'Discovery method — ', key: null },
 ];
 function parseSection1Prompt(text){
   if(!text.includes('I want a fast, wide, low-detail list of candidate companies — NOT full research.')){
@@ -1230,6 +1665,7 @@ function parseSection1Prompt(text){
     companies: raw.companies || '', industry: raw.industry || '', naics: raw.naics || '',
     excludeCompanies: raw.exclude || '', companySize: '', zipCode: '', radiusMiles: '100',
     bulkSize: '75-100',
+    ...govFields(raw),
   };
   if(raw.companySizeRaw){
     const m = raw.companySizeRaw.match(/^only include companies matching "(.*)"/);
@@ -1245,7 +1681,12 @@ function parseSection1Prompt(text){
   }
   return { ok:true, data };
 }
+function govFields(raw){
+  return { govKeywords: raw.govKeywords || '', govStates: raw.govStates || '', govCandidates: raw.govCandidates || '', govFiles: raw.govFiles || '' };
+}
 function populateShared(data){
+  ['govKeywords','govStates','govCandidates'].forEach(k => { document.getElementById(k).value = data[k] || ''; });
+  FILE_SOURCES.forEach(f => { document.getElementById(f.id).checked = (data.govFiles || '').includes(f.name); });
   if('companies' in data) document.getElementById('companies').value = data.companies;
   if('industry' in data) document.getElementById('industry').value = data.industry;
   if('naics' in data) document.getElementById('naics').value = data.naics;
@@ -1283,11 +1724,17 @@ const SECTION2_ANCHORS = [
   { prefix: '- Company/companies I know: ', key: 'companies' },
   { prefix: '- Industry / field (plain language): ', key: 'industry' },
   { prefix: '- NAICS code(s) I already know: ', key: 'naics' },
+  { prefix: '- Government contract keywords: ', key: 'govKeywords' },
+  { prefix: '- Government search state(s): ', key: 'govStates' },
+  { prefix: '- Federal contractors I already pulled from USAspending.gov (name | contract dollars over 3 years; candidates only, not yet checked for fit):', key: 'govCandidates' },
+  { prefix: '- Company list files attached to this message: ', key: 'govFiles' },
   { prefix: '- Discovery scope: ', key: 'scopeRaw' },
   { prefix: '- Roughly how many companies to find: ', key: 'perCodeRaw' },
   { prefix: '- Include secondary/adjacent NAICS codes (suppliers, related industries): ', key: 'secondaryRaw' },
   { prefix: "- Exclude these companies entirely, even if they'd otherwise match: ", key: 'exclude' },
-  { prefix: '- Discovery method — a NAICS code alone is too broad to use as a search filter', key: null },
+  { prefix: '- Discovery method — ', key: null },
+  { prefix: '- NAICS codes per company — ', key: null },
+  { prefix: '- Roughly how many candidates to gather during discovery: ', key: 'perCodeRaw' },
   { prefix: '- Two-tier list: use the discovery method above to build a candidate pool broader', key: 'tieredRaw' },
   { prefix: '- What this list is for: ', key: 'purposeRaw' },
   { prefix: '- Company size filter: ', key: 'companySizeRaw' },
@@ -1321,6 +1768,7 @@ function parseSection2Prompt(text){
     companyEventsWindow: '90',
     maEnabled: raw.maAngleRaw !== undefined ? 'yes' : 'no',
     maAngle: 'target',
+    ...govFields(raw),
   };
   if(raw.scopeRaw){ data.scope = raw.scopeRaw.startsWith('Just research the exact companies') ? 'enrich' : 'find'; }
   if(raw.perCodeRaw){ data.perCode = raw.perCodeRaw === 'your judgment' ? '' : raw.perCodeRaw; }
@@ -1430,7 +1878,13 @@ function parseSection3Prompt(text){
     if(started && !line.startsWith('- ')) break;
   }
   const enrichFiles = text.includes("I'm not attaching my messages") ? 'connections' : 'both';
-  return { ok:true, data: { enrichCompanies: companies.join('\n'), enrichFiles } };
+  const fmt = (text.match(/^Connections\.csv format: (.*)$/m) || [])[1] || '';
+  // Prompts made before v6 were written for the old export format
+  const enrichExport = !fmt || fmt.startsWith('old') ? 'old' : fmt.startsWith('both') ? 'both' : 'new';
+  const other = (text.match(/^Other files attached: (.*)$/m) || [])[1] || '';
+  const enrichRole = (text.match(/^Role or function I'm targeting: (.*)$/m) || [])[1] || '';
+  const enrichPeople = (text.match(/^\* .+$/gm) || []).map(s => s.slice(2).trim()).join('\n');
+  return { ok:true, data: { enrichCompanies: companies.join('\n'), enrichFiles, enrichExport, other, enrichRole, enrichPeople } };
 }
 document.getElementById('loadEnrichBtn').addEventListener('click', () => {
   document.getElementById('loadEnrichInput').click();
@@ -1449,6 +1903,10 @@ document.getElementById('loadEnrichInput').addEventListener('change', (e) => {
     document.getElementById('enrichCompanies').value = result.data.enrichCompanies;
     const filesRadio = document.querySelector(`input[name="enrichFiles"][value="${result.data.enrichFiles}"]`);
     if(filesRadio) filesRadio.checked = true;
+    document.querySelector(`input[name="enrichExport"][value="${result.data.enrichExport}"]`).checked = true;
+    ENRICH_FILES.forEach(f => { document.getElementById(f.id).checked = result.data.other.includes(f.name); });
+    document.getElementById('enrichRole').value = result.data.enrichRole;
+    document.getElementById('enrichPeople').value = result.data.enrichPeople;
     enrichRender();
     statusEl.textContent = `Loaded "${file.name}" — review the companies above, then regenerate.`;
   };
@@ -1467,6 +1925,14 @@ function parseSection4Prompt(text){
   if(roleM) data.deptRole = roleM[1].trim();
   const adjM = text.match(/^Include adjacent teams: (.*)$/m);
   if(adjM) data.deptAdjacent = adjM[1].trim() === 'No' ? 'no' : 'yes';
+
+  const grab = re => ((text.match(re) || [])[1] || '').trim();
+  data.deptAlt = grab(/^Other names for this role: (.*)$/m);
+  data.deptLocation = grab(/^Preferred location: (.*)$/m);
+  data.deptCommon = grab(/^My past employers, schools and associations: (.*)$/m);
+  data.deptTypes = grab(/^People I want to find: (.*)$/m);
+  data.deptPer = grab(/^People per company: up to (\d+)$/m) || '5';
+  data.deptHas3 = /^Attached: my Section 3 LinkedIn workbook/m.test(text);
 
   const marker = 'Target companies (one per line):';
   const idx = text.indexOf(marker);
@@ -1498,6 +1964,9 @@ document.getElementById('loadDeptInput').addEventListener('change', (e) => {
     }
     document.getElementById('deptCompanies').value = result.data.deptCompanies;
     document.getElementById('deptRole').value = result.data.deptRole;
+    ['deptAlt','deptLocation','deptCommon','deptPer'].forEach(k => { document.getElementById(k).value = result.data[k]; });
+    if(result.data.deptTypes) DEPT_TYPES.forEach(t => { document.getElementById(t.id).checked = result.data.deptTypes.includes(t.name); });
+    document.getElementById('deptHas3').checked = result.data.deptHas3;
     document.querySelector(`input[name="deptAdjacent"][value="${result.data.deptAdjacent}"]`).checked = true;
     deptRender();
     statusEl.textContent = `Loaded "${file.name}" — review the fields above, then regenerate.`;

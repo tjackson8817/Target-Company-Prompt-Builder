@@ -9,7 +9,7 @@ User Guide
 **Live Tool:** [https://tjackson8817.github.io/Target-Company-Prompt-Builder/](https://tjackson8817.github.io/Target-Company-Prompt-Builder/)
 
 Created By: Tom Jackson
-Updated: October 8, 2026 — v5 (Section 3 LinkedIn Contact Enrichment now maps target companies to your connections and, optionally, your message history; see "What Changed in v5" below)
+Updated: December 21, 2026 — v6 (government and NAICS company sources; Section 3 rebuilt for LinkedIn's December 20 export change; deeper Section 4)
 
 ## About This Tool & Cross-Platform Compatibility
 
@@ -33,22 +33,20 @@ None of this means a prompt is broken elsewhere — it just means results, forma
 
 However you run it, the goal of this tool stays the same: make it easy to enter your key target-company attributes — a company you know, an industry, a NAICS code, your purpose — and generate a clear, complete prompt that's easy for you to read, edit, and adapt before you run it anywhere.
 
-### What Changed in v3
+### What Changed in v6
 
-If you used an earlier version of this tool, three things are different:
+- **New: Government & NAICS Sources.** A card under Shared Inputs that looks up NAICS codes, pulls real company names from USAspending.gov, and lists free company databases you can download and attach. It feeds both Section 1 and Section 2. See Section 5 of this guide.
+- **Section 1 and Section 2 now use the same discovery method, word for word.** Section 2 is Section 1's discovery step on its own, without the deep research.
+- **Three new tracker columns:** Found Via, Government & Filing Data, and Layoff Check.
+- **Section 3 rebuilt for LinkedIn's export change.** Since December 20, 2026, Connections.csv no longer includes company, job title or email. Section 3 now works out employers from other evidence, scores how warm each contact is, and tells you who to look up next. See Section 20.
+- **Section 4 searches harder and checks more.** It learns each company's own name for the team, covers hiring managers, recruiters and peers, and records how recent the evidence is. See Section 21.
+- **Outreach tabs match Outreach Message Builder.** The Outreach Contacts tab (Section 1) and the Outreach Msg tabs (Sections 3 and 4) all put Company, Contact Name, Title in columns A-C.
 
-- **New: Section 1 — Bulk Company Pull.** A separate, cheap, wide-net prompt that turns a small seed list into a large flat list of candidate companies for you to prune by hand — see Section 3 of this guide.
-- **Discovery method changed.** Earlier versions framed NAICS codes as the way Claude finds new companies. That didn't hold up in practice — a NAICS code alone is too broad to search by, and the one government source that can filter companies by code (SAM.gov) blocks automated access. Discovery is now driven by a competitor cascade, analyst/category sources, conference exhibitor lists, and live job-posting search — with NAICS demoted to a supporting classification tag (up to 5 codes per company) rather than the discovery engine. See Section 5.
-- **Tiering is now a manual, adjustable toggle**, not an automatic 25-company cap. You choose Tier 1 and Tier 2 sizes yourself, and tiering only takes effect when Discovery scope is "Find new companies" — it's ignored in "Just enrich these" mode, since there's no discovered pool to rank in that mode. See Section 8.
+### Earlier versions
 
-### What Changed in v4
-
-- **New: Section 4 — Department Contact Finder.** A fourth self-contained prompt, run separately like Section 3, that finds *named individuals* at a target company who work in or near a specific role/department — sourced from live web search (LinkedIn profiles, company team pages, press, case studies), not your own contacts. It's the fulfillment step for the main tracker's Key Contacts / Priority Titles column, which often comes back as a placeholder like "Practice-level title only — no named individual confirmed." See Section 21.
-
-### What Changed in v5
-
-- **Section 3 — LinkedIn Contact Enrichment now builds a 4-tab workbook.** It still maps your target companies to your LinkedIn connections (now in a dedicated **Contact Matches** tab with two new columns, Company as Listed in CSV and Match Note, plus a **Summary** tab of per-company counts). New: attach your LinkedIn **messages.csv** alongside **Connections.csv** and the workbook also rolls up your message history with every matched connection. It shows who you've talked to, who's waiting on your reply, who you're waiting on, and who you've never contacted (**Target Connections** tab), plus the full conversation history (**Messages** tab).
-- **Messages are optional.** A new **Which LinkedIn files will you attach?** choice switches the prompt between *Connections + Messages* (default) and *Connections only*. With connections only you still get the full Summary and Contact Matches tabs. And if you pick Connections + Messages but the messages file is missing or unreadable, Claude is told to build the connections-only tabs anyway and tell you, rather than stopping. See Section 20.
+- **v5 (October 2026):** Section 3 added message history.
+- **v4 (August 2026):** Section 4, Department Contact Finder, added.
+- **v3 (August 2026):** Bulk Company Pull added, and tiering became a manual setting.
 
 ## Claude Settings You'll Need Before You Start
 
@@ -58,6 +56,7 @@ These prompts ask Claude to do two things: research live, and build a real .xlsx
 |---|---|
 | Web search | Without it, Claude can't do the actual live company research these prompts depend on. Click the + (or slider) icon in the chat input, find Web search, toggle it on. |
 | Code execution and file creation | This is what lets Claude build and hand you a downloadable .xlsx. Settings → Capabilities, toggle it on. |
+| Additional allowed domains (optional) | Lets Claude run its own USAspending.gov searches. Settings → Capabilities → Allow network egress → add `api.usaspending.gov`. Paid plans only; on Team and Enterprise an admin sets it. You don't need this if you use the page's own Pull companies button. |
 
 ## 1. Opening the Tool
 
@@ -65,19 +64,20 @@ These prompts ask Claude to do two things: research live, and build a real .xlsx
 - Double-click it. It opens in your default browser like any web page.
 - If it opens as plain text/code instead of a working page, right-click the file → Open with → choose your browser explicitly.
 
-Nothing is sent anywhere when you use this — it's just a form that builds text, entirely on your own machine.
+The page builds text on your own machine. The only thing it ever sends is a search to USAspending.gov, a public government site, and only when you click Look up codes or Pull companies.
 
 ## 2. How the Page Is Organized
 
-The tool is one page, top to bottom, in five parts:
+The tool is one page, top to bottom:
 
-1. **Shared Inputs** — the fields every other section reads from (companies you know, industry, NAICS, exclusions, size/location filters).
-2. **Section 1 — Bulk Company Pull** (optional) — a fast, wide, low-detail discovery prompt you run first if you want a large candidate list to prune by hand.
-3. **Section 2 — Full Research Tracker** — the main tool: scope, purpose, tiering, formatting, and optional tabs, producing the full research prompt.
-4. **Section 3 — LinkedIn Contact Enrichment** (optional) — a separate, self-contained prompt that maps a company shortlist to your LinkedIn connections and, if you attach your messages too, your conversation history with each of them.
-5. **Section 4 — Department Contact Finder** (optional) — a separate, self-contained prompt that finds named individuals at a target company via live web search, tiered by how closely their role matches what you're looking for. See Section 21.
+1. **Shared Inputs** — companies you know, industry, NAICS codes, exclusions, size and location filters.
+2. **Government & NAICS Sources** (optional) — code lookup, federal contractor pull, and company lists to attach.
+3. **Section 1 — Detailed Company Pull** — the main tool, producing the full research tracker.
+4. **Section 2 — Bulk Company Pull** (optional) — a fast, wide candidate list to prune by hand, then feed back into Section 1.
+5. **Section 3 — LinkedIn Contact Enrichment** (optional) — finds who you already know at your target companies.
+6. **Section 4 — Department Contact Finder** (optional) — finds named people through public web research.
 
-Sections 1, 2, 3, and 4 each have their own Copy prompt / Download .txt buttons and their own output panel — they are four separate prompts meant to be run as separate Claude conversations (or separate messages), not one combined prompt.
+Each section has its own Copy prompt / Download .txt / Load .txt buttons. They are separate prompts, meant to be run as separate Claude conversations.
 
 ## 3. Shared Inputs
 
@@ -87,60 +87,87 @@ You only need one of these filled in — fill in more than one if you have them,
 |---|---|
 | Company(s) you know | A current employer, former employer, competitor — any real company name(s), one per line or comma-separated. A live hint tracks how many you've listed: 5-10 tends to give the cleanest results, past 20 the discovery cascade runs noticeably slower, and past 50 the tool suggests Anthropic's dedicated Research feature instead |
 | Industry / field, plain language | A description in your own words — no jargon needed (e.g. "commercial HVAC controls"). Be specific — see the note on NAICS extraction below. Not sure how to phrase it? The field links directly to the [Census NAICS Search](https://www.census.gov/naics/) so you can borrow official industry wording without needing to know your own code |
-| NAICS code(s), if known | Skip this if you don't know it — Claude will infer one per company later in the process |
+| NAICS code(s), if known | 2 to 5 codes. Use the lookup in Government & NAICS Sources if you don't know them, or leave blank and Claude will choose |
 
 There's also an **Exclude these companies** field (optional) — anything you list there is left out entirely, even if it would otherwise match.
 
 Two more optional narrowing fields: **Limit to company size** (e.g. "under 1,000 employees") and **Limit to a location radius** (a ZIP code plus a radius in miles, default 100) — both are instructions to Claude's research judgment, not a guaranteed hard filter against a live database.
 
-**A note on NAICS codes in this tool.** NAICS (North American Industry Classification System) is the standard the U.S. and Canadian governments use to categorize industries. It's useful here as a *classification tag* on each company — up to 5 codes per company (1 primary + up to 4 secondary), stated alongside the keyword/phrase used to derive them so you can catch a bad extraction. It is **not** used to discover new companies in bulk: a code alone is too broad to search by (it would return any IT/consulting business in North America), and the one government source that lets you filter companies by NAICS code — SAM.gov's entity search — blocks automated access. See Section 5 for how discovery actually works.
+**A note on NAICS codes in this tool.** NAICS (North American Industry Classification System) is how the U.S. and Canadian governments sort businesses by industry. The tool uses codes two ways: to pull company names from government data, and to classify every company on your list. A code is broad, so a code match alone never puts a company on your list. Claude also has to find evidence that the company does the kind of work you described.
 
-## 4. Section 1 — Bulk Company Pull (Optional)
+## 4. Section 2 — Bulk Company Pull (Optional)
 
-A separate, cheap prompt for building a wide candidate list fast, before you commit to full research on anyone. Skip this section entirely if you already know exactly which companies you want researched — go straight to Section 2 with Discovery scope set to "Just enrich these."
+A separate, cheap prompt for building a wide candidate list fast, before you commit to full research on anyone. Skip this section entirely if you already know exactly which companies you want researched — go straight to Section 1 with Discovery scope set to "Just enrich these."
 
-**What it asks Claude for:** a flat list of candidate companies using your Shared Inputs as seeds, with only five columns per company — no deep verification, no per-company career-page/job-posting/filing checks:
+**What it asks Claude for:** a flat list of candidate companies using your Shared Inputs as seeds, with only six columns per company — no deep verification, no per-company career-page/job-posting/filing checks:
 
 1. Company
 2. Website
 3. Inferred NAICS Code — single best guess, or blank if Claude can't confidently guess one
 4. What They Do — one line
-5. Source — the search/page that surfaced this company, so you can spot-check quality
+5. Location / Size — only when a source already shows it
+6. Source — every search, page or file that surfaced this company, so you can spot-check quality
 
-**Target list size** (default 75-100) — since there's no per-company research cost here, this can go wider than Section 2's practical ceiling. Claude is instructed to say so and give you fewer companies rather than pad the list if your seed/industry genuinely can't support the target size.
+**Target list size** (default 75-100) — since there's no per-company research cost here, this can go wider than Section 1's practical ceiling. Claude is instructed to say so and give you fewer companies rather than pad the list if your seed/industry genuinely can't support the target size.
 
-**Discovery method** — the same one used in Section 2 (see Section 5): competitor/alternative cascade, analyst and category sources, conference exhibitor lists, and live job-posting search. NAICS codes are applied as a tag after the fact, not used as a search filter.
+**Discovery method** — exactly the same as Section 1 (see Section 5 of this guide), including the government pull and any files you attach.
 
-**What to do with the result:** open the .xlsx Claude builds, delete the rows that aren't relevant, then copy just the **Company** column from what's left. That's the only column Section 2 actually reads back in — paste those names into "Company(s) you know" in Shared Inputs, then set Section 2's Discovery scope to "Just enrich these" so the full research pass only spends effort on companies you've already vetted.
+**What to do with the result:** open the .xlsx Claude builds, delete the rows that aren't relevant, then copy just the **Company** column from what's left. That's the only column Section 1 actually reads back in — paste those names into "Company(s) you know" in Shared Inputs, then set Section 1's Discovery scope to "Just enrich these" so the full research pass only spends effort on companies you've already vetted.
 
-## 5. How Discovery Actually Works
+## 5. How Discovery Works
 
-This applies to both Section 1 and Section 2 whenever new companies are being found (Section 1 always does this; Section 2 does it only when Discovery scope is "Find new companies"):
+This applies whenever new companies are being found: always in Section 2, and in Section 1 when Discovery scope is "Find new companies." Claude uses two groups of sources, then decides what to keep.
 
-1. **Competitor/alternative cascade** — for each seed company you named, Claude searches "[company] competitors" and "[company] alternatives," and repeats outward for companies it finds that way too.
-2. **Analyst & category sources** — Gartner Magic Quadrant / Forrester Wave entries, G2/Capterra category pages, or equivalent category-leader lists for your space.
-3. **Conference exhibitor/sponsor lists** — industry conferences and trade shows often publish exhibitor or sponsor lists, a strong signal for "real company actively in this space."
-4. **Live job-posting search** — searching for the kind of role tied to your industry/purpose surfaces companies actively hiring in that space, doubling as a real hiring-signal data point.
+**Market sources** usually supply the best-fit names: competitor cascade, analyst and category lists, event exhibitors and speakers, live job postings, association member directories, vendor partner directories, growth and funding lists, and the Competition section of public companies' 10-K filings.
 
-NAICS codes are applied to each company *after* it's found this way — a tag for classification and light sanity-checking, not the search mechanism. If Claude has live access to a NAICS-filterable data source that's actually queryable (the free, public USASpending.gov API is one example — unlike SAM.gov's blocked search UI, it returns real federal-contract-recipient company names filtered by NAICS code), it may use that as one more discovery channel, but it only covers companies with a federal-contracting footprint and will miss most private-sector-only firms.
+**Government and NAICS sources** catch smaller and private firms those lists miss.
 
-## 6. Section 2 — Full Research Tracker: Scope & Purpose Fields
+### Step 1: Find your NAICS codes
+
+Type an industry phrase and click **Look up codes**. The lookup matches official wording, so "computer systems design" works and "cybersecurity" returns nothing. Click a result to add it.
+
+### Step 2: Pull federal contractors
+
+Add **contract keywords**, then click **Pull companies**. The page asks USAspending.gov for firms paid on federal contracts under your codes in the last 3 years. No account or key is needed. Delete any names you don't want, and the rest go into your prompt.
+
+Keywords matter. In testing, code 541512 alone returned the giants: Accenture Federal, GDIT, Booz Allen. Codes 5415, 5413 and 5416 with the keywords "SCADA, operational technology, industrial control system" returned specialists such as SEL Engineering Services, Open Systems International, M.C. Dean and HSQ.
+
+### Step 3: Attach company lists
+
+| Source | Best for | Notes |
+|---|---|---|
+| CareerOneStop Business Finder | Private and public employers near you | Free, from the U.S. Department of Labor. Searches 13 million businesses by NAICS code and location, with a Download button. Start here |
+| Data Axle Reference Solutions | The richest detail: size, sales, executives | Free with many public library cards. Each library limits how many records you can download at once |
+| SBA Small Business Search | Boutiques, veteran-owned and small firms | Only firms registered to sell to the government |
+| OSHA 300A Summary Data | Manufacturing, utilities, hospitals, warehousing | Includes employee counts. Weak for consulting and software. Large file, so filter it first |
+| DOL LCA disclosure file | Who hires for a role, and what they pay | Only employers that filed for H-1B, H-1B1 or E-3 workers. Large file, so filter it first |
+| SAM.gov or any other list | Federal registrants, association or chamber members | Claude can't search SAM.gov itself. It needs a login or an API key. Never paste an API key into a chat |
+
+### What gets kept
+
+- A NAICS match alone is never enough.
+- Legal names are converted to everyday names, subsidiaries are merged, and contract-only joint ventures are dropped.
+- Every source that surfaced a company is recorded. The tracker's Notes tab shows which sources worked, and which were blocked or came back empty.
+
+**Limits.** Federal contract data only covers firms that have sold to the government. Many government sites also refuse automated reading, which is why the page and the attached files do that job.
+
+## 6. Section 1 — Full Research Tracker: Scope & Purpose Fields
 
 | Field | What it does |
 |---|---|
 | Discovery scope | "Find new companies" = Claude does its own moderate discovery (the method in Section 5) bundled into the full research pass. "Just enrich these" = Claude only researches the exact company names you typed — no new companies added. Switching to "Just enrich these" also hides the three fields below it (candidate count, secondary NAICS codes, two-tier toggle) since none of them apply without a discovery pass to act on. |
-| Roughly how many companies to find | A loose volume dial for this discovery pass — the Section 2 equivalent of Section 1's "Target list size." Unlike Section 1, every company found here gets full research, so totals above ~50–75 tend to come back thinner per company. Only visible when Discovery scope is "Find new companies." |
+| Roughly how many companies to find | A loose volume dial for this discovery pass — the Section 1 equivalent of Section 2's "Target list size." Unlike Section 2, every company found here gets full research, so totals above ~50–75 tend to come back thinner per company. Only visible when Discovery scope is "Find new companies." |
 | Include secondary/adjacent NAICS codes? | "Yes" (default) broadens each company's NAICS tagging to include supplier/vendor/related-industry codes. "No" keeps tagging tightly scoped to the primary code only. |
 | Use a two-tier target list? | See Section 8. Only takes effect when Discovery scope is "Find new companies." |
 | What is this list for? | The most important field — it tells Claude how to judge fit, category, and contacts for every company. |
 | Preferred location / work arrangement | Optional. Adds a column rating each company against this preference. |
 | Your background | Optional. Paste resume/CV/bio text directly. Sharpens Suggested Job Title Keywords and Warm Introduction Path. |
 | Include full visual formatting in the tracker? | "Yes" (default) bakes color-coding, Suggested Priority Rank, hyperlinks, autofilter, and Notes/Summary tabs into the prompt itself. |
-| Add a Job Posting Quick Links tab? | "Yes" (default) adds pre-built LinkedIn/Indeed/Google Jobs search links per company. See Section 13. |
+| Add a Job Posting Quick Links tab? | "Yes" (default) adds pre-built LinkedIn/Indeed/Google Jobs search links per company. See Section 13a. |
 | Add a Job Post Finder tab? | "Yes" (default) adds a simpler Company + full Suggested Job Title Keywords reference tab. See Section 14. |
-| Add an Outreach Contacts tab? | "Yes" (default) adds a four-column reference tab (Company, Key Contacts / Priority Titles, Warm Introduction Path, Category) formatted for pasting straight into the companion Outreach Message Builder tool. See Section 14a. |
-| Add an Industry Events & Forums tab? | "Yes" (default) adds real, upcoming events relevant to your industry. See Section 15. |
-| Add a Company Activity & Events tab? | "No" by default — a harder research task, one row per company. See Section 16. |
+| Add an Outreach Contacts tab? | "Yes" (default) adds a tab whose first three columns (Company, Contact Name, Title) paste straight into Outreach Message Builder. See Section 15. |
+| Add an Industry Events & Forums tab? | "Yes" (default) adds real, upcoming events relevant to your industry. See Section 16. |
+| Add a Company Activity & Events tab? | "No" by default — a harder research task, one row per company. See Section 17. |
 | Add M&A-specific columns? | See Section 7. |
 
 ## 7. M&A Research Columns (Optional)
@@ -164,9 +191,9 @@ Off by default, and now fully manual — this replaced an earlier automatic 25-c
 
 **Tier 1 size / Tier 2 size.** Two plain number fields (defaults 25 and 75) — you set them directly, there's no automatic qualification pass, no dedup logic, and no ranking bonus for named companies baked into the mechanism. Claude ranks the discovered pool against your stated purpose and puts the top N (Tier 1 size) in full research; the next N (Tier 2 size) get a lighter pass.
 
-**Tier 1 columns.** The full column set in Section 11.
+**Tier 1 columns.** The full column set in Section 12.
 
-**Tier 2 columns.** Exactly ten: Company, Website, Industry / Sector, NAICS Code(s), NAICS Code Type, HQ Location / Footprint, Company Size, Opportunity Fit, Category, Source URL. No revenue, no hiring signals, no contacts, no careers-page verification.
+**Tier 2 columns.** Exactly eleven: Company, Website, Industry / Sector, NAICS Code(s), NAICS Code Type, HQ Location / Footprint, Company Size, Opportunity Fit, Category, Source URL, Found Via. No revenue, no hiring signals, no contacts, no careers-page verification.
 
 **Output structure.** Two tabs — "Tier 1 - Priority Targets" and "Tier 2 - Extended List." Tabs that depend on Tier-1-only columns (Job Posting Quick Links, Job Post Finder, Outreach Contacts) pull from Tier 1 only.
 
@@ -174,7 +201,7 @@ Off by default, and now fully manual — this replaced an earlier automatic 25-c
 
 ## 9. Reading the Live Prompt Panels
 
-Each of the three sections' output panels updates instantly as you type — there's no "Generate" button.
+Each section's output panel updates instantly as you type — there's no "Generate" button.
 
 - Copy prompt copies that section's prompt to your clipboard.
 - If your browser blocks clipboard access, click Download .txt instead.
@@ -184,10 +211,10 @@ Each of the three sections' output panels updates instantly as you type — ther
 
 - Open prompt_builder.html.
 - Fill in Shared Inputs.
-- **Wide net first?** Run Section 1, prune the result down to the companies you actually want, and paste the survivors' Company column back into Shared Inputs.
-- Set Section 2's Discovery scope to "Just enrich these" if you used Section 1, or "Find new companies" if you're skipping straight to a modest, bundled discovery pass.
+- **Wide net first?** Run Section 2, prune the result down to the companies you actually want, and paste the survivors' Company column back into Shared Inputs.
+- Set Section 1's Discovery scope to "Just enrich these" if you used Section 2, or "Find new companies" if you're skipping straight to a modest, bundled discovery pass.
 - Set purpose, tiering (if using Find new companies), and any optional tabs or M&A columns.
-- Copy the Section 2 prompt and paste it into a new Claude chat.
+- Copy the Section 1 prompt and paste it into a new Claude chat.
 - Download the .xlsx tracker Claude produces.
 - If you want a follow-up on any Tier 2 company, copy its name and re-run in "Just enrich these" mode.
 
@@ -197,20 +224,26 @@ Each of the three sections' output panels updates instantly as you type — ther
 |---|---|
 | The file opens as code/text instead of a page | Right-click → Open with → your browser |
 | "Copy prompt" doesn't seem to do anything | Some browsers silently block clipboard access — use Download .txt instead |
-| A prompt panel just shows placeholder text | You need at least one Shared Input field filled in (Section 1 and 2) or a companies list (Section 3) |
-| Section 3 workbook has only Summary and Contact Matches | That's the connections-only output — either "Connections only" was selected, or Claude couldn't read messages.csv (it should say so). Re-run with Connections + Messages and attach both files to the same message |
-| Section 3 shows "Never messaged" for someone you know you've messaged | Messages are linked by LinkedIn profile URL. Messages sent after your export date aren't in the file. Request a fresh export and re-run |
+| A prompt panel just shows placeholder text | You need at least one Shared Input field filled in (Sections 1 and 2) or a companies list (Section 3) |
+| "No current codes use that wording" | Use official wording, such as "engineering services", or type part of a code, such as 5415 |
+| Pull companies finds nothing | Use fewer or broader keywords, a 4-digit code, or no state |
+| USAspending.gov didn't answer | Wait a minute and try again. The prompts work without it |
+| Section 3 can't place most of my connections | Expected with an export from December 20, 2026 or later. Paste people in using the search links, attach an older export, or fill in the Unplaced Connections tab |
+| Section 3 shows "Never messaged" for someone I've messaged | Messages sent after your export date aren't in the file. Request a fresh export and re-run |
 | Tiering didn't apply even though the checkbox says Yes | Check Discovery scope — tiering only activates in "Find new companies" mode (Section 8) |
 | Output rows feel thin/generic | If tiering is active, check whether a company landed in Tier 2 — that tab is basic-info-only by design, not a research shortfall |
 
 ## 12. What's in the Output Tracker
 
-The prompt asks Claude to research and fill in these 31 columns for every Tier 1 (or single-tier) company, 36 with M&A columns on:
+The prompt asks Claude to research and fill in these 34 columns for every Tier 1 (or single-tier) company, 39 with M&A columns on:
 
-Company, Website, Careers Page, Industry / Sector, Industry Emphasized, NAICS Code(s), NAICS Code Type, Why This NAICS Code, HQ Location / Footprint, Company Size, Revenue Band / Latest Revenue, Growth / Revenue Signal, Hiring Signal, Recent Hiring Trends, Salary Range (if posted), Opportunity Relevance, Opportunity Fit, Category, Why This Fits, Executive Role Fit, Warm Introduction Path, Outreach Approach, Key Contacts / Priority Titles, Compensation Benchmark, Suggested Search Keywords, Suggested Job Title Keywords, Source URL, Priority Score, Status, Next Action, and Date Researched — plus a formula-computed Suggested Priority Rank column (see Section 14).
+Company, Website, Careers Page, Industry / Sector, Industry Emphasized, NAICS Code(s), NAICS Code Type, Why This NAICS Code, HQ Location / Footprint, Company Size, Revenue Band / Latest Revenue, Growth / Revenue Signal, Hiring Signal, Recent Hiring Trends, Salary Range (if posted), Opportunity Relevance, Opportunity Fit, Category, Why This Fits, Executive Role Fit, Warm Introduction Path, Outreach Approach, Key Contacts / Priority Titles, Compensation Benchmark, Suggested Search Keywords, Suggested Job Title Keywords, Source URL, Priority Score, Status, Next Action, Date Researched, Found Via, Government & Filing Data, and Layoff Check — plus a formula-computed Suggested Priority Rank column (see Section 13).
 
 **Additions worth knowing about specifically**
 
+- **Found Via** lists every source that surfaced the company. More independent sources means a stronger lead.
+- **Government & Filing Data** holds hard facts such as federal contract dollars, small-business status or filed wages, each with its source and year.
+- **Layoff Check** reports layoffs or WARN notices from the last 12 months. "Not checked" means exactly that.
 - **NAICS Code(s)** now holds up to 5 codes per company (primary first), and **Why This NAICS Code** states the keyword used to derive them — see Section 3.
 - **Careers Page** sits right next to Website — the company's own jobs/careers listing page specifically, not the homepage.
 - **Industry Emphasized** adds the market-positioning detail a broad sector label misses.
@@ -218,12 +251,12 @@ Company, Website, Careers Page, Industry / Sector, Industry Emphasized, NAICS Co
 - **Hiring Signal** vs **Recent Hiring Trends**: the first is inferred from business trajectory, the second is a direct, concrete snapshot of current job postings.
 - **Opportunity Relevance** is deliberately generic, so the same tool works for a job search, sales prospecting, or M&A.
 - **Suggested Search Keywords** finds people; **Suggested Job Title Keywords** finds postings — tailored per company.
-- **Key Contacts / Priority Titles** can carry a second line for public companies — a named cybersecurity executive sourced from the 10-K. See Section 17.
+- **Key Contacts / Priority Titles** can carry a second line for public companies — a named cybersecurity executive sourced from the 10-K. See Section 18.
 
 ## 13. Reading the Formatted Tracker
 
 - **Color-coded ratings.** Five rating columns shaded on a 5-step gradient, green (High) to red (Low). Legend on the Notes & Assumptions tab.
-- **Suggested Priority Rank (1-25).** A mechanical starting point next to the blank Priority Score column, computed by formula from the five rating columns — compare the two and overrule where you disagree.
+- **Suggested Priority Rank (1 = top priority).** A mechanical starting point next to the blank Priority Score column, computed from the five rating columns — compare the two and overrule where you disagree.
 - **Website and Careers Page are clickable.** Source URL stays plain text on purpose.
 - **Autofilter and frozen panes** on the header row and Company column.
 - **Zebra striping** on alternating rows.
@@ -246,7 +279,7 @@ Different moment than Quick Links: that tab gives pre-built links to three platf
 
 ## 15. The Outreach Contacts Tab
 
-If Add an Outreach Contacts tab? is Yes, the tracker gets a four-column sheet — Company, Key Contacts / Priority Titles, Warm Introduction Path, Category, in that exact order — copied straight from the main tracker. These four columns aren't adjacent on the main sheet, so this tab exists purely to put them side by side for a clean copy-paste into the companion Outreach Message Builder tool's bulk-paste box.
+If Add an Outreach Contacts tab? is Yes, the tracker gets a five-column sheet: Company, Contact Name, Title, Warm Introduction Path, Category. Copy columns A-C into Outreach Message Builder's bulk-paste box. When no one is named yet, Contact Name is blank and Title shows who to look for. Section 4 can find the name.
 
 ## 16. The Industry Events & Forums Tab (and How Category Drives It)
 
@@ -277,81 +310,95 @@ If the named 10-K individual also appears in the company's proxy statement (DEF 
 
 ## 20. Section 3 — LinkedIn Contact Enrichment
 
-A separate, self-contained card below Section 2. This is a fully independent feature — it doesn't touch or require the Section 2 tracker, and generates its own standalone prompt with its own Copy/Download buttons.
+**What it does:** finds who you know at each target company, scores how warm each relationship is, and tells you who to contact first.
 
-**What it does:** maps your target companies to your LinkedIn connections, to surface which of your existing connections work (or worked) at each one. If you also attach your LinkedIn messages, it adds your conversation history with each of those connections, so you can see at a glance where every warm path stands. You'll see who you've already talked to, who replied last and is waiting on you, who you reached out to without a reply, and who you've never contacted.
+**What changed on December 20, 2026.** LinkedIn removed company, job title and email from the Connections export. A new Connections.csv lists only names, profile links and connection dates. Matching connections to companies from that file alone is no longer possible, for this tool or any other.
 
-**Getting your LinkedIn files**
+### Which path is yours?
 
-- On desktop LinkedIn: **Me** → **Settings & Privacy** → **Data privacy** → **Get a copy of your data**.
-- Choose the larger data archive (or, if offered, just **Connections** and **Messages**). LinkedIn emails you when it's ready.
-- Download and unzip it. The two files this prompt uses are **Connections.csv** and **messages.csv**.
+| You have | Do this |
+|---|---|
+| An export from before December 20 | Attach it. It's still the best source. Jobs in it are only as current as the export |
+| An old export and a new one | Attach both and choose "Both." Claude joins them by profile link. Rename them so they don't clash, for example `Connections_old.csv` |
+| Only a new export | Use the search links and paste in the people you find |
 
-**How to use it**
+### Using the search links
 
-- Paste your target companies into the box, one per line — the Company column from a Section 1 or Section 2 tracker works directly.
-- Keep the list to 25 companies or fewer — the tool warns inline if you go over. The expensive part here is the number of contacts to fuzzy-match against, not the company count, so a long list slows matching and can hurt accuracy.
-- Pick **Which LinkedIn files will you attach?**
-  - **Connections + Messages** (default) — attach both Connections.csv and messages.csv. You get all four tabs below.
-  - **Connections only** — attach just Connections.csv. You get the Summary and Contact Matches tabs. Use this if you don't have your messages file, or would rather not share your message history.
-- Copy or download the generated prompt.
-- Start a new Claude conversation with **Code execution and file creation** enabled, paste the prompt in, and attach your file(s) to that same message. This tool never uploads, parses, or reads your files itself.
+- Enter your target companies. Three LinkedIn links appear for each: **People I know**, **One step away** and **Recruiters**.
+- Click one, then set LinkedIn's **Current companies** filter. Without it, results include people who only mention the company.
+- Type the people worth knowing into **People you found**, one per line: `Company | Name | Title | 1st or 2nd | mutual connection`.
 
-**What you get back — an Excel workbook (.xlsx)**
+### Other files worth attaching
 
-| Tab | What's in it | Needs messages? |
-|---|---|---|
-| Summary | One row per target company, in your list order: Contacts Matched, Current, Former, and High/Medium/Low Confidence counts. With messages, it adds Connections Messaged, Your Move, Awaiting Reply, Never Messaged, Total Messages, and Last Message. All live formulas, with a TOTAL row and short notes on how matching worked. | No (messaging columns need it) |
-| Contact Matches | Target companies mapped to connections, one row per match: Company, Matched Contact Name, Contact's Title, Contact's LinkedIn Profile URL, Current or Former, Match Confidence, Company as Listed in CSV, Match Note. Companies with no match get a "No match found" row rather than being dropped. | No |
-| Target Connections | Each matched connection with their message history rolled up: Conversations, Msgs Sent, Msgs Received, First/Last Message, Last From, Status, and a Last Message Preview. | Yes |
-| Messages | Every message in your conversations with matched connections, grouped by company and contact, oldest to newest. | Yes |
+| File | What it adds |
+|---|---|
+| messages.csv | Who you've talked to, and who's waiting on whom |
+| Recommendations_Received / _Given.csv | Your strongest allies |
+| Endorsement_Received_Info / _Given_Info.csv | People who vouched for your skills |
+| Invitations.csv | Personal notes sent with a connection request |
+| Positions.csv, Education.csv | Your own history, to spot former colleagues and classmates |
+| Job Applications.csv, Saved Jobs.csv | Target companies you've already applied to |
+| Company Follows.csv | Target companies you follow |
+| Address book export | Often has company and title |
+| Your own list of who works where | Highest confidence, because you checked it |
 
-**Reading the Status column (Target Connections)**
+These come in LinkedIn's larger archive (Me → Settings & Privacy → Data privacy → Get a copy of your data). Your archive may not have every file.
 
-| Status | Meaning | Shading |
-|---|---|---|
-| Your move - they replied last | You've both written; they sent the last message | Orange |
-| They reached out - no reply from you | Only they've written | Orange |
-| Awaiting their reply | You've both written; you sent the last message | Yellow |
-| You reached out - no reply yet | Only you've written | Yellow |
-| Never messaged | No messages either way | None |
+### What you get back
 
-Start with the orange rows: those are warm paths where the next step is yours.
+| Tab | What's in it |
+|---|---|
+| Summary | One row per company: matches, confidence, warmest contact, best next step |
+| Contact Matches | Each match with its evidence, evidence date, 0-10 warmth score, role relevance and shared history |
+| Outreach Msg | Columns A-C paste into Outreach Message Builder, warmest first |
+| Target Connections | Message history and status for each match (needs messages) |
+| Messages | The full conversations (needs messages) |
+| Intro Paths | Who could introduce you to whom (needs 2nd-degree people) |
+| Unplaced Connections | Your warmest connections with no known employer. Fill in Company and Title, and attach the file next time |
+| Next Searches | LinkedIn search links, thinnest coverage first |
 
-**How matching works — and its limits**
+In Target Connections, orange rows are your move and yellow rows are waiting on them. Start with orange.
 
-- **Company matching** uses each connection's Company field, including clear variants (subsidiary, regional entity, parent company, former name, abbreviation). Short names like "EY" or "IBM" are matched as whole words. Non-exact matches carry **Medium** confidence and a **Match Note** explaining why (e.g. "Avanade: Accenture-majority-owned JV with Microsoft").
-- **Current vs. Former:** LinkedIn's export only lists each connection's *current* employer. "Former" is used only where the data says so, such as a Company of "Ex EY" or a Position of "Retired". People who used to work at a target but have since moved won't appear under that target.
-- **Messages are linked by LinkedIn profile URL**, not by name, so two people with the same name aren't mixed up. A group conversation counts toward every matched connection in it.
-- **Only as current as your export.** Messages sent after you requested the export aren't included, so re-export before a big outreach push.
-- **Privacy.** The Messages tab copies your private conversations. Treat the workbook as personal. Choose "Connections only" if you'd rather not share message history at all.
+**Your list improves each time.** Every row you fill in on Unplaced Connections is kept for the next run.
 
-**Example:** `sample_linkedin_contact_enrichment_prompt.txt` and `sample_linkedin_contact_enrichment_output.xlsx` in the repo show a full Connections + Messages run against 15 target companies. The contacts and messages in the sample are fictional.
+**Limits**
+
+- "Current (verify)" means the job information is more than 12 months old. Check the profile before you write.
+- A message that only mentions a company is not treated as proof that the sender works there.
+- The warmth score measures your relationship, not how senior or useful the person is.
+- The Messages tab copies your private conversations. Treat the workbook as personal, or choose "Connections only."
+- The sample Section 3 workbook in the repo was made with v5 and an old-format export, so it doesn't show the new tabs.
 
 ## 21. Section 4 — Department Contact Finder
 
-A fourth self-contained card at the bottom of the page, below Section 3. This is independent — it doesn't touch or require Section 2 or Section 3, and generates its own standalone prompt with its own Copy/Download buttons.
-
-**What it does:** finds named individuals at a target company who work in or near a specific role/department, sourced from live web research (LinkedIn profiles, company team/leadership pages, press, case studies) — not your own contacts, unlike Section 3. This is the fulfillment step for the main tracker's **Key Contacts / Priority Titles** column, which frequently comes back as a placeholder like *"Practice-level title only — no named individual independently confirmed this pass."* Section 4 exists to convert that placeholder into real names.
+**What it does:** finds named people at a target company through public web research, for when you don't know anyone there. It fills the gap when the tracker's Key Contacts column only has a title.
 
 **How to use it**
 
-- Paste your target companies into the box, one per line — the Company column from a Section 1 or Section 2 tracker works directly. Keep the list to **15 companies or fewer** — the tool warns inline and auto-truncates if you go over. This task is more search-intensive per company than Section 3's fuzzy-match, since each company/role pair requires its own live web search, so the cap is lower than Section 3's 25.
-- Enter a **Target role / department** — a practice or team name, not a full job title. If you have a Section 2 tracker open, pull the shortest variant from that company's **Suggested Job Title Keywords** cell (e.g. "Cyber Risk OT" rather than "Managing Director, Cyber Risk OT") — dropping the seniority level widens the search instead of narrowing it to one level.
-- Set **Include adjacent teams?** — "Yes" (default) widens the search beyond an exact department match when Tier 1 results are thin (see tiering below). "No" restricts results to exact matches only, and reports plainly when a company has none rather than substituting a looser match.
-- Copy or download the generated prompt.
-- Start a **new** Claude conversation with Web search enabled, and paste the prompt in.
+- Paste 15 companies or fewer. Each one needs its own set of searches.
+- Enter the **target role or department** as a team name, not a full job title: "OT Cybersecurity" rather than "Managing Director, Cyber Risk OT."
+- Add **other names for this role**. Companies call the same team different things, and this is the biggest single help to coverage.
+- Choose **who you want to find**: likely hiring managers, recruiters, peers, executive sponsors.
+- Add your **past employers, schools and associations**, and Claude flags anyone who shares one.
+- Ran Section 3 first? Tick the box and attach that workbook. Claude marks people you already know and suggests who could introduce you.
+- Paste the prompt into a new Claude chat with Web search on.
 
-**Match tiers.** Every result is labeled with one of three tiers, never blended silently:
+**What Claude does.** It first learns what each company calls the team, then searches at least five angles: LinkedIn results, company pages, conference speakers, authors and podcasts, press releases, associations, and recruiters. It then checks that each person still works there.
 
 | Tier | Definition |
 |---|---|
-| 1 — Exact | Title or team name matches the target role/department directly |
-| 2 — Adjacent | Same general practice area, broader scope than the target |
-| 3 — Umbrella | Parent practice or risk/functional area likely overseeing the target area |
+| 1 — Exact | Title or team name matches the target directly |
+| 2 — Adjacent | Same general practice area, broader scope |
+| 3 — Umbrella | Parent practice likely overseeing the target area |
 
-**What you get back:** for each target company, a tiered table of named individuals — Company, Matched Person's Name, Title, Department/Team, Match Tier, Source, and a Confidence rating (High/Medium/Low). Companies with no usable public results are listed as "No public matches found" rather than dropped. The columns are laid out so the rows can be pasted directly into a Section 2 tracker's Key Contacts / Priority Titles column.
+**What you get back**
+
+- **Contacts** — each person with contact type, tier, evidence date, confidence, sources and a conversation hook.
+- **Outreach Msg** — columns A-C paste into Outreach Message Builder.
+- **Coverage** — what was searched at each company, what's missing, and a LinkedIn search link to fill gaps by hand.
+
+**Limits.** Claude usually can't open LinkedIn profiles, so it relies on what public search shows. "Verify first" means the evidence is old. Claude won't guess email addresses or collect personal contact details.
 
 ## 22. A Faster Way to Fill This Out (Reverse Note)
 
-If you'd rather not use the web form at all, there's a companion plain-text template — Target_Company_Research_Prompt_Template (.md) — with the same fields laid out as fill-in-the-blank text you can paste directly into a Claude chat. Use whichever format is more convenient in the moment; both produce the same result. (Note: this template covers Section 2 only — Section 1, Section 3, and Section 4 don't have a plain-text equivalent yet.)
+If you'd rather not use the web form at all, there's a companion plain-text template — Target_Company_Research_Prompt_Template (.md) — with the same fields laid out as fill-in-the-blank text you can paste directly into a Claude chat. Use whichever format is more convenient in the moment; both produce the same result. (Note: the template covers Section 1 and Section 3. Use the web form for Sections 2 and 4, the NAICS lookup and the federal contractor pull.)
