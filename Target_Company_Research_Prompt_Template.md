@@ -12,7 +12,7 @@ Copy everything below into a new Claude chat. Fill in the fields at the top, del
 **Starting point** *(fill in whichever of these you actually have — one is enough, use as many as apply)*
 
 - **Company(s) you know** (current employer, former employer, a competitor, anyone): `[Company name(s), or leave blank]`
-- **Industry / field, in plain language** (no jargon needed — be specific, since this phrase is used to derive NAICS codes later): `[e.g. "industrial cybersecurity consulting" / "commercial HVAC controls" / "specialty coffee roasting" — or leave blank]`
+- **Industry / field, in plain language** — the companies you want to find, as one phrase: [specialty] + [type of business] + for [customers]: `[e.g. "OT cybersecurity consulting for utilities and manufacturers" / "supply chain software for mid-size manufacturers" — or leave blank]`
 - **NAICS code(s), if you already happen to know them:** `[leave blank if unknown — Claude will infer per-company codes later]`
 
 **Exclude these companies** *(optional — leave out entirely even if they'd otherwise match)*

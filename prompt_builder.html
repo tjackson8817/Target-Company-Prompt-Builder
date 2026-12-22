@@ -188,8 +188,14 @@
 
         <div class="field">
           <label for="industry">Industry / field, plain language <span class="tag">optional</span></label>
-          <input type="text" id="industry" placeholder="e.g. commercial HVAC controls">
-          <p class="hint">Be as specific as you can — free-text phrases don't map cleanly to a single NAICS code, so a vague phrase here is more likely to produce a bad code extraction. The prompt asks Claude to state which keyword it used, so you can catch a bad match early. Not sure how to phrase it? Browse official industry names and definitions at the <a href="https://www.census.gov/naics/" target="_blank" rel="noopener">Census NAICS Search</a> — you don't need to find your own code, just borrow their wording.</p>
+          <input type="text" id="industry" placeholder="e.g. OT cybersecurity consulting for utilities and manufacturers">
+          <p class="hint"><strong>Describe the companies you want to find: [specialty] + [type of business] + for [customers]</strong></p>
+          <ul class="hint" style="margin:4px 0 0 18px;padding:0;">
+            <li>OT cybersecurity + consulting + for utilities and manufacturers</li>
+            <li>Commercial HVAC controls + installation and service + for hospitals and schools</li>
+            <li>Supply chain + software + for mid-size manufacturers</li>
+          </ul>
+          <p class="hint">Type it as one phrase, without the plus signs. Single words like "consulting" or "advisory" are too broad and bring back the wrong companies. Put the job you want in "What is this list for?" in Section 1, not here. Need wording ideas? Browse the <a href="https://www.census.gov/naics/" target="_blank" rel="noopener">Census NAICS Search</a>.</p>
         </div>
 
         <div class="field">

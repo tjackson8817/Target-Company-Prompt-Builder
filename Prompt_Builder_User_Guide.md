@@ -86,7 +86,7 @@ You only need one of these filled in — fill in more than one if you have them,
 | Field | What to put in it |
 |---|---|
 | Company(s) you know | A current employer, former employer, competitor — any real company name(s), one per line or comma-separated. A live hint tracks how many you've listed: 5-10 tends to give the cleanest results, past 20 the discovery cascade runs noticeably slower, and past 50 the tool suggests Anthropic's dedicated Research feature instead |
-| Industry / field, plain language | A description in your own words — no jargon needed (e.g. "commercial HVAC controls"). Be specific — see the note on NAICS extraction below. Not sure how to phrase it? The field links directly to the [Census NAICS Search](https://www.census.gov/naics/) so you can borrow official industry wording without needing to know your own code |
+| Industry / field, plain language | The companies you want to find, as one phrase: **[specialty] + [type of business] + for [customers]**. Example: "OT cybersecurity consulting for utilities and manufacturers." Single words like "consulting" are too broad. The job you want goes in "What is this list for?", not here. For wording ideas, use the [Census NAICS Search](https://www.census.gov/naics/) |
 | NAICS code(s), if known | 2 to 5 codes. Use the lookup in Government & NAICS Sources if you don't know them, or leave blank and Claude will choose |
 
 There's also an **Exclude these companies** field (optional) — anything you list there is left out entirely, even if it would otherwise match.
