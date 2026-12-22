@@ -182,7 +182,7 @@
 
         <div class="field">
           <label for="companies">Company(s) you know <span class="tag">optional</span></label>
-          <textarea id="companies" placeholder="e.g. Dragos, Claroty, Nozomi Networks"></textarea>
+          <textarea id="companies" placeholder="e.g. BDO, RSM, Grant Thornton"></textarea>
           <p class="hint" id="companiesCountHint">Each company here seeds the discovery/competitor-cascade methods below — roughly 2+ searches apiece before any expansion. 5-10 tends to give the cleanest results.</p>
         </div>
 
@@ -242,7 +242,7 @@
             <input type="text" id="naicsSearch" placeholder="e.g. engineering services, or part of a code such as 5415">
             <button class="btn-secondary" id="naicsSearchBtn" type="button">Look up codes</button>
           </div>
-          <p class="hint">Use official-sounding words ("computer systems design", not "cybersecurity"). Click a result to add it to the NAICS field above. 2 to 5 codes works well.</p>
+          <p class="hint">Use official-sounding words ("human resources consulting", not "talent strategy"). Click a result to add it to the NAICS field above. 2 to 5 codes works well.</p>
           <p class="hint" id="naicsSearchStatus" role="status"></p>
           <div id="naicsResults" class="chip-list"></div>
         </div>
@@ -253,7 +253,7 @@
         <p class="hint" style="margin-top:0;">Gets real company names from USAspending.gov: firms paid on federal contracts under your codes in the last 3 years, largest first.</p>
         <div class="field">
           <label for="govKeywords">Contract keywords <span class="tag">recommended</span></label>
-          <input type="text" id="govKeywords" placeholder="e.g. SCADA, operational technology, industrial control system">
+          <input type="text" id="govKeywords" placeholder="e.g. leadership development, executive coaching">
           <p class="hint">Separate with commas. A contract only has to match one. Without keywords you get the biggest contractors under the code, which are often not a fit.</p>
         </div>
         <div class="field">
@@ -343,7 +343,7 @@
 
         <div class="field">
           <label for="purpose">What is this list for?</label>
-          <textarea id="purpose" placeholder='e.g. "job search targets for a Director-level OT cybersecurity role" or "prospective customers for our SaaS product"'></textarea>
+          <textarea id="purpose" placeholder='e.g. "job search targets for a VP of Human Resources role" or "prospective customers for our SaaS product"'></textarea>
           <p class="hint">The most important field — it tells Claude how to judge Category, Key Contact, Opportunity Fit, and Why This Fits for every company. Be specific.</p>
         </div>
 
@@ -354,7 +354,7 @@
 
         <div class="field">
           <label for="background">Your background <span class="tag">optional</span></label>
-          <textarea id="background" placeholder="Paste a few lines from your resume, CV, LinkedIn bio, or a summary of your relevant experience — e.g. '8 years in federal OT cybersecurity consulting, former Booz Allen and SAIC'"></textarea>
+          <textarea id="background" placeholder="Paste a few lines from your resume, CV, LinkedIn bio, or a summary of your relevant experience — e.g. '15 years in IT infrastructure and cloud, former Cognizant and Infosys'"></textarea>
           <p class="hint">Not a file upload — paste text directly (resume, CV, bio, LinkedIn summary, or just a few sentences — whatever you have). No length limit, but a tight paragraph of relevant highlights tends to work better than pasting a full multi-page document — it's easier for Claude to weigh correctly. Sharpens the Suggested Job Title Keywords column and gives Claude something real to reason from for Warm Introduction Path (former employers, overlapping experience) instead of guessing generically.</p>
         </div>
 
@@ -519,7 +519,7 @@
       </div>
       <div class="field">
         <label for="enrichRole">Role or function you're targeting <span class="tag">optional</span></label>
-        <input type="text" id="enrichRole" placeholder="e.g. OT cybersecurity consulting">
+        <input type="text" id="enrichRole" placeholder="e.g. HR leadership, or IT infrastructure">
         <p class="hint">Lets Claude flag which contacts are closest to the job you want, and which are recruiters.</p>
       </div>
       <div class="field">
@@ -558,7 +558,7 @@
       </div>
       <div class="field">
         <label for="enrichPeople">People you found <span class="tag">recommended with a new export</span></label>
-        <textarea id="enrichPeople" rows="5" placeholder="One per line: Company | Name | Title | 1st or 2nd | mutual connection&#10;e.g. Dragos | Jane Smith | Director, Services | 1st&#10;e.g. Claroty | Sam Lee | VP Services | 2nd | Pat Jones"></textarea>
+        <textarea id="enrichPeople" rows="5" placeholder="One per line: Company | Name | Title | 1st or 2nd | mutual connection&#10;e.g. Acme Health | Jane Smith | VP, Human Resources | 1st&#10;e.g. Smith &amp; Co. CPAs | Sam Lee | Tax Partner | 2nd | Pat Jones"></textarea>
         <p class="hint">Company and name are enough. For 2nd-degree people, add the mutual connection who could introduce you.</p>
       </div>
       <div class="btn-row">
@@ -603,7 +603,7 @@
     <div class="card">
       <h2>Section 4 (optional) — Department Contact Finder</h2>
       <p class="hint">A separate, focused prompt that finds <strong>named individuals</strong> at a target company who work in or near a specific role/department — sourced from public web research (LinkedIn profiles, company team pages, press, case studies), not your own contacts. This is the fulfillment step for the main tracker's <strong>Key Contacts / Priority Titles</strong> column, which often comes back as a placeholder like "Practice-level title only — no named individual confirmed" — this prompt exists to turn that into real names. Works best with <strong>15 or fewer companies</strong>, since each company/role pair needs its own live web search — a heavier per-company lift than Section 3's fuzzy-match.</p>
-      <p class="hint">Run it separately: paste your target companies below, along with the role/department you're targeting — the shortest variant from your tracker's <strong>Suggested Job Title Keywords</strong> column tends to work better here than the full title (e.g. "Cyber Risk OT" rather than "Managing Director, Cyber Risk OT" — dropping the seniority level widens the search instead of narrowing it to one level). Download the .txt, then paste into a <strong>new chat with web search enabled</strong>.</p>
+      <p class="hint">Run it separately: paste your target companies below, along with the role/department you're targeting — the shortest variant from your tracker's <strong>Suggested Job Title Keywords</strong> column tends to work better here than the full title (e.g. "Internal Audit" rather than "Managing Director, Internal Audit" — dropping the seniority level widens the search instead of narrowing it to one level). Download the .txt, then paste into a <strong>new chat with web search enabled</strong>.</p>
 
       <div class="field">
         <label for="deptCompanies">Your target companies (one per line, 15 or fewer)</label>
@@ -613,13 +613,13 @@
 
       <div class="field">
         <label for="deptRole">Target role / department</label>
-        <input type="text" id="deptRole" placeholder='e.g. "OT Cybersecurity" or "Audit" — a department/practice name, not a full job title'>
+        <input type="text" id="deptRole" placeholder='e.g. "Talent Acquisition" or "Internal Audit" — a department/practice name, not a full job title'>
         <p class="hint">Pulled from your tracker's Suggested Job Title Keywords if you have one open — use the shortest variant. This is what the search matches against, tiered by closeness (see below).</p>
       </div>
 
       <div class="field">
         <label for="deptAlt">Other names for this role <span class="tag">optional</span></label>
-        <input type="text" id="deptAlt" placeholder='e.g. "ICS security, industrial cyber, critical infrastructure, cyber-physical"'>
+        <input type="text" id="deptAlt" placeholder='e.g. for Talent Acquisition: recruiting, talent management, people operations'>
         <p class="hint">Companies name the same team differently. Claude adds more variants of its own, but yours are searched first.</p>
       </div>
 
@@ -644,7 +644,7 @@
 
       <div class="field">
         <label for="deptCommon">Your past employers, schools and associations <span class="tag">optional</span></label>
-        <textarea id="deptCommon" placeholder="e.g. EY, Accenture, Schneider Electric; University of South Carolina; ISA, InfraGard"></textarea>
+        <textarea id="deptCommon" placeholder="e.g. your past employers; your university; SHRM, AICPA, PMI"></textarea>
         <p class="hint">Claude flags anyone who shares one, which gives you a real reason to reach out.</p>
       </div>
 
@@ -869,7 +869,7 @@ function buildPrompt(){
   lines.push(`12. Growth / Revenue Signal — High/Medium/Low plus a brief note on what's driving it`);
   lines.push(`13. Hiring Signal — High/Medium/Low plus a brief note, inferred from overall business trajectory (revenue growth, expansion announcements, funding rounds, earnings commentary) and how that connects to my stated purpose — an indirect signal, not a job-posting count`);
   lines.push(`14. Recent Hiring Trends — High/Medium/Low based on actual current job postings for this company (check LinkedIn Jobs, Indeed, or the company's own careers page) as of today (${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}) — High = many open roles posted right now, Medium = some open roles, Low = few or no open roles found. This is a direct, concrete snapshot, separate from the broader Hiring Signal above`);
-  lines.push(`15. Salary Range (if posted) — while checking job postings for the Recent Hiring Trends column above, note the salary range if any posting discloses one (many now do, due to state pay-transparency laws), along with the job title it's attached to (e.g. "$140K-$170K — Sr. OT Security Engineer posting"). Leave blank if no posting discloses a range — don't estimate or infer a figure`);
+  lines.push(`15. Salary Range (if posted) — while checking job postings for the Recent Hiring Trends column above, note the salary range if any posting discloses one (many now do, due to state pay-transparency laws), along with the job title it's attached to (e.g. "$140K-$170K — Senior Tax Manager posting"). Leave blank if no posting discloses a range — don't estimate or infer a figure`);
   lines.push(`16. Opportunity Relevance — rate High/Medium/Low with a short note on how relevant this company is to my stated purpose, whatever that purpose is (job search, sales, partnerships, M&A, etc.)`);
   lines.push(`17. Opportunity Fit — High/Medium/Low, how well this company fits my stated purpose overall`);
   lines.push(`18. Category — group companies usefully for my stated purpose`);
@@ -886,7 +886,7 @@ function buildPrompt(){
   lines.push(`29. Status — leave blank (Not Started / Researching / Contacted / In Progress / Closed)`);
   lines.push(`30. Next Action — leave blank`);
   lines.push(`31. Date Researched — today's date`);
-  lines.push(`32. Found Via — every source that surfaced this company (e.g. "Named by me", "Competitor cascade: Dragos", "USAspending pull", "CareerOneStop file", "S4 sponsor list"). List them all; more independent sources means a stronger lead`);
+  lines.push(`32. Found Via — every source that surfaced this company (e.g. "Named by me", "Competitor cascade: [company]", "USAspending pull", "CareerOneStop file", "[event] sponsor list"). List them all; more independent sources means a stronger lead`);
   lines.push(`33. Government & Filing Data — any hard facts from government sources or attached files, each with its source and year: federal contract dollars, small-business or veteran-owned status, SEC filer status, employee count, wages filed for a matching job title. Match on the legal name carefully. Blank if nothing was found`);
   lines.push(`34. Layoff Check — reported layoffs or a state WARN notice in the last 12 months, with date, size and link. Write "None found" if you searched and found nothing, or "Not checked" if you didn't`);
   if(maEnabled){
@@ -1331,7 +1331,7 @@ function buildEnrichPrompt(){
   if(people.length || has('exLookup')) lines.push(`${r++}. ${[people.length ? 'the people I listed above' : '', has('exLookup') ? 'my attached list of who works where' : ''].filter(Boolean).join(' and ')}. I checked these myself. High confidence.`);
   lines.push(`${r++}. Company and Position in an old-format Connections.csv. High for a plain match, Medium for a clear variant. Evidence date = the latest "Connected On" date in that file, unless the file name gives an export date.`);
   if(has('exRecs') || has('exContacts')) lines.push(`${r++}. ${[has('exRecs') ? 'company or title in the recommendations files' : '', has('exContacts') ? 'company or title in my address book' : ''].filter(Boolean).join(', or ')}. Medium at most, because it may be out of date.`);
-  if(withMsgs || has('exInvites')) lines.push(`${r++}. The person's own words in ${[withMsgs ? 'a message' : '', has('exInvites') ? 'an invitation note' : ''].filter(Boolean).join(' or ')}, such as a signature or "I lead OT services at Acme". Low if older than 12 months, otherwise Medium. Quote the few words you relied on in Match Note. A message that only mentions a company is not evidence that the sender works there.`);
+  if(withMsgs || has('exInvites')) lines.push(`${r++}. The person's own words in ${[withMsgs ? 'a message' : '', has('exInvites') ? 'an invitation note' : ''].filter(Boolean).join(' or ')}, such as a signature or "I lead HR operations at Acme". Low if older than 12 months, otherwise Medium. Quote the few words you relied on in Match Note. A message that only mentions a company is not evidence that the sender works there.`);
   lines.push(`Never infer an employer from a name, a profile URL or your own memory, and don't look individuals up on the web for this task. If nothing shows where someone works, leave them unplaced.`);
   lines.push("");
   lines.push(`Matching rules:`);

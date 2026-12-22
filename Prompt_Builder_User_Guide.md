@@ -130,7 +130,7 @@ Type an industry phrase and click **Look up codes**. The lookup matches official
 
 Add **contract keywords**, then click **Pull companies**. The page asks USAspending.gov for firms paid on federal contracts under your codes in the last 3 years. No account or key is needed. Delete any names you don't want, and the rest go into your prompt.
 
-Keywords matter. In testing, code 541512 alone returned the giants: Accenture Federal, GDIT, Booz Allen. Codes 5415, 5413 and 5416 with the keywords "SCADA, operational technology, industrial control system" returned specialists such as SEL Engineering Services, Open Systems International, M.C. Dean and HSQ.
+Keywords matter. In testing, code 541611 (management consulting) alone returned the giants: Deloitte, Booz Allen, Guidehouse. Adding code 541612 and the keywords "leadership development, executive coaching" returned specialists instead, such as Flatter, Inc., LDSS and Human Technology Inc.
 
 ### Step 3: Attach company lists
 
@@ -298,7 +298,7 @@ A meaningfully harder research task than Industry Events. Claude checks each com
 For publicly traded companies specifically, a second data point is layered on top of the practice-level Key Contact: a check of the company's most recent 10-K for a named individual responsible for cybersecurity governance (SEC Regulation S-K Item 106 / Item 1C). When found, added as a clearly labeled second line: "(per FY20XX 10-K)."
 
 - Only applies to companies that file a 10-K at all — most pure-play vendors are privately held.
-- It's the enterprise-wide security executive, not necessarily an OT-specific one.
+- It's the enterprise-wide security executive, not necessarily someone in your target department.
 - Not every public company names someone — when that happens, the tracker says so directly.
 - It's only as current as the filing.
 
@@ -376,7 +376,7 @@ In Target Connections, orange rows are your move and yellow rows are waiting on 
 **How to use it**
 
 - Paste 15 companies or fewer. Each one needs its own set of searches.
-- Enter the **target role or department** as a team name, not a full job title: "OT Cybersecurity" rather than "Managing Director, Cyber Risk OT."
+- Enter the **target role or department** as a team name, not a full job title: "Internal Audit" rather than "Managing Director, Internal Audit."
 - Add **other names for this role**. Companies call the same team different things, and this is the biggest single help to coverage.
 - Choose **who you want to find**: likely hiring managers, recruiters, peers, executive sponsors.
 - Add your **past employers, schools and associations**, and Claude flags anyone who shares one.

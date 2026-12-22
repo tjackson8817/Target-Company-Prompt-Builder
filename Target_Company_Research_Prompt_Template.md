@@ -46,7 +46,7 @@ Copy everything below into a new Claude chat. Fill in the fields at the top, del
 `[e.g. "Texas or remote" / "must have EU presence" / leave blank if no preference]`
 
 **Your background — optional** *(paste resume, CV, bio, LinkedIn summary, or a few lines of relevant experience — no length limit, but a tight paragraph of highlights tends to work better than a full multi-page document; sharpens Suggested Job Title Keywords and Warm Introduction Path)*
-`[e.g. "8 years in federal OT cybersecurity consulting, former Booz Allen and SAIC" — or leave blank]`
+`[e.g. "15 years in IT infrastructure and cloud, former Cognizant and Infosys" — or leave blank]`
 
 **Include full visual formatting in the tracker?** *(color-coded rating columns, computed Suggested Priority Rank, clickable Website links, autofilter, frozen panes, zebra striping, Notes/Summary tabs)*
 `[Yes / No — default Yes if left blank. "No" gets you a plain data-only spreadsheet instead.]`
@@ -142,7 +142,7 @@ For every company gathered above, research and build a formatted Excel tracker (
 12. **Growth / Revenue Signal** — High/Medium/Low plus a brief note on what's driving it
 13. **Hiring Signal** — High/Medium/Low plus a brief note, inferred from overall business trajectory (revenue growth, expansion announcements, funding rounds, earnings commentary) and how that connects to my stated purpose — an indirect signal, not a job-posting count
 14. **Recent Hiring Trends** — High/Medium/Low based on actual current job postings for this company (check LinkedIn Jobs, Indeed, or the company's own careers page) as of the date this report is run — High = many open roles posted right now, Medium = some open roles, Low = few or no open roles found. This is a direct, concrete snapshot, separate from the broader Hiring Signal above
-15. **Salary Range (if posted)** — while checking job postings for the Recent Hiring Trends column above, note the salary range if any posting discloses one, along with the job title it's attached to (e.g. "$140K-$170K — Sr. OT Security Engineer posting"). Leave blank if no posting discloses a range — don't estimate or infer a figure
+15. **Salary Range (if posted)** — while checking job postings for the Recent Hiring Trends column above, note the salary range if any posting discloses one, along with the job title it's attached to (e.g. "$140K-$170K — Senior Tax Manager posting"). Leave blank if no posting discloses a range — don't estimate or infer a figure
 16. **Opportunity Relevance** — rate High/Medium/Low with a short note on how relevant this company is to my stated purpose, whatever that purpose is (job search, sales, partnerships, M&A, etc.)
 17. **Opportunity Fit** — High/Medium/Low, how well this company fits my stated purpose overall
 18. **Category** — group companies usefully for my stated purpose
@@ -282,7 +282,7 @@ Working out where each person works — use the best evidence available, in this
 1. the people I listed above and my attached list of who works where. I checked these myself. High confidence.
 2. Company and Position in an old-format Connections.csv. High for a plain match, Medium for a clear variant. Evidence date = the latest "Connected On" date in that file, unless the file name gives an export date.
 3. company or title in the recommendations files, or company or title in my address book. Medium at most, because it may be out of date.
-4. The person's own words in a message or an invitation note, such as a signature or "I lead OT services at Acme". Low if older than 12 months, otherwise Medium. Quote the few words you relied on in Match Note. A message that only mentions a company is not evidence that the sender works there.
+4. The person's own words in a message or an invitation note, such as a signature or "I lead HR operations at Acme". Low if older than 12 months, otherwise Medium. Quote the few words you relied on in Match Note. A message that only mentions a company is not evidence that the sender works there.
 Never infer an employer from a name, a profile URL or your own memory, and don't look individuals up on the web for this task. If nothing shows where someone works, leave them unplaced.
 
 Matching rules:
