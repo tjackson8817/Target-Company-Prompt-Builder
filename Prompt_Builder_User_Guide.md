@@ -9,7 +9,7 @@ User Guide
 **Live Tool:** [https://tjackson8817.github.io/Target-Company-Prompt-Builder/](https://tjackson8817.github.io/Target-Company-Prompt-Builder/)
 
 Created By: Tom Jackson
-Updated: December 21, 2026 — v6 (government and NAICS company sources; Section 3 rebuilt for LinkedIn's December 20 export change; deeper Section 4)
+Updated: December 28, 2026 — v6.1 (Section 3: simpler choice of where company names come from)
 
 ## About This Tool & Cross-Platform Compatibility
 
@@ -32,6 +32,10 @@ None of this means a prompt is broken elsewhere — it just means results, forma
 ### The Overall Goal
 
 However you run it, the goal of this tool stays the same: make it easy to enter your key target-company attributes — a company you know, an industry, a NAICS code, your purpose — and generate a clear, complete prompt that's easy for you to read, edit, and adapt before you run it anywhere.
+
+### What Changed in v6.1
+
+- **Section 3 asks one simpler question: where will company names come from?** Tick that you have an older Connections file, that you'll add company names yourself, or both. It also handles changed profile links, flags people who may no longer be connections, skips blank rows, and marks job information older than 6 months as "Current (verify)". See Section 20.
 
 ### What Changed in v6
 
@@ -228,7 +232,7 @@ Each section's output panel updates instantly as you type — there's no "Genera
 | "No current codes use that wording" | Use official wording, such as "engineering services", or type part of a code, such as 5415 |
 | Pull companies finds nothing | Use fewer or broader keywords, a 4-digit code, or no state |
 | USAspending.gov didn't answer | Wait a minute and try again. The prompts work without it |
-| Section 3 can't place most of my connections | Expected with an export from December 20, 2026 or later. Paste people in using the search links, attach an older export, or fill in the Unplaced Connections tab |
+| Section 3 can't place most of my connections | Expected if the only file you attach is a current LinkedIn export, because it has no company names. Attach an older Connections file, add company names yourself, or fill in the Unplaced Connections tab |
 | Section 3 shows "Never messaged" for someone I've messaged | Messages sent after your export date aren't in the file. Request a fresh export and re-run |
 | Tiering didn't apply even though the checkbox says Yes | Check Discovery scope — tiering only activates in "Find new companies" mode (Section 8) |
 | Output rows feel thin/generic | If tiering is active, check whether a company landed in Tier 2 — that tab is basic-info-only by design, not a research shortfall |
@@ -312,21 +316,25 @@ If the named 10-K individual also appears in the company's proxy statement (DEF 
 
 **What it does:** finds who you know at each target company, scores how warm each relationship is, and tells you who to contact first.
 
-**What changed on December 20, 2026.** LinkedIn removed company, job title and email from the Connections export. A new Connections.csv lists only names, profile links and connection dates. Matching connections to companies from that file alone is no longer possible, for this tool or any other.
+**Why it needs more than one file.** LinkedIn's Connections export lists names, profile links and connection dates. It no longer includes company, job title or email, so the company names have to come from somewhere else.
 
-### Which path is yours?
+### Where will company names come from?
 
 | You have | Do this |
 |---|---|
-| An export from before December 20 | Attach it. It's still the best source. Jobs in it are only as current as the export |
-| An old export and a new one | Attach both and choose "Both." Claude joins them by profile link. Rename them so they don't clash, for example `Connections_old.csv` |
-| Only a new export | Use the search links and paste in the people you find |
+| An older Connections file with a Company column | Tick the first box. Rename it `Connections_old.csv` and attach it with your current file. Claude matches them by profile link. This is the easiest and most complete option |
+| Only a current file | Tick "I'll add company names myself." Add Company and Position columns to the file, or type people into the page |
+| An older file, plus people to add or correct | Tick both. Your own entries win over the older file |
+| Only an older file | Tick the first box and attach it by itself. Jobs in it are only as current as the file |
 
-### Using the search links
+### Adding company names yourself
 
-- Enter your target companies. Three LinkedIn links appear for each: **People I know**, **One step away** and **Recruiters**.
+- Tick **I'll add company names myself** and enter your target companies. Three LinkedIn links appear for each: **People I know**, **One step away** and **Recruiters**.
 - Click one, then set LinkedIn's **Current companies** filter. Without it, results include people who only mention the company.
-- Type the people worth knowing into **People you found**, one per line: `Company | Name | Title | 1st or 2nd | mutual connection`.
+- Record the people you find, either in the file or on the page. In the file, add columns named **Company** and **Position** to your current Connections.csv. On the page, use **People you found**, one per line: `Company | Name | Title | 1st or 2nd | mutual connection`.
+- Don't try to fill in everyone. Only people at your target companies matter, and blank rows are fine.
+
+**Messages stay optional.** Choose **Connections + Messages** to see who you've talked to and who's waiting on a reply, or **Connections only** to keep your conversations private. Messages rarely show where someone works, so they don't replace a source of company names.
 
 ### Other files worth attaching
 
@@ -363,11 +371,12 @@ In Target Connections, orange rows are your move and yellow rows are waiting on 
 
 **Limits**
 
-- "Current (verify)" means the job information is more than 12 months old. Check the profile before you write.
+- "Current (verify)" means the job information is more than 6 months old. Check the profile before you write.
+- "May no longer be a connection" means the person is in your older file but not your current one. They're left off the Outreach Msg tab.
 - A message that only mentions a company is not treated as proof that the sender works there.
 - The warmth score measures your relationship, not how senior or useful the person is.
 - The Messages tab copies your private conversations. Treat the workbook as personal, or choose "Connections only."
-- The sample Section 3 workbook in the repo was made with v5 and an old-format export, so it doesn't show the new tabs.
+- The sample Section 3 workbook in the repo was made with v5 and an older export, so it doesn't show the new tabs.
 
 ## 21. Section 4 — Department Contact Finder
 

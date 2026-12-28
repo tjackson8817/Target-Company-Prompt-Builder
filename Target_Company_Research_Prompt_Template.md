@@ -250,15 +250,15 @@ Format the result as a clean, formatted Excel workbook with a header row, sensib
 
 ## Section 3 (separate, optional) — LinkedIn Contact Enrichment
 
-Run this after you have a shortlist, in its own chat, with Code execution and file creation on. Since December 20, 2026, LinkedIn's Connections.csv no longer includes company, title or email. An older export is still the best source, so attach it if you have one. The web form builds this prompt for you and adds LinkedIn search links, so use it if you can.
+Run this after you have a shortlist, in its own chat, with Code execution and file creation on. LinkedIn's current Connections.csv doesn't include company, title or email. Company names come from an older Connections file (rename it Connections_old.csv), from Company and Position columns you add to the current file yourself, or both. The web form builds this prompt for you and adds LinkedIn search links, so use it if you can.
 
 Fill in the parts in brackets, delete lines about files you aren't attaching, and attach your files to the same message.
 
 ```
 Please execute this task directly — match now and build the workbook, rather than describing your plan first or asking permission. If you can't read Connections.csv, say so plainly, then continue with the people I listed below.
 
-Files attached to this message (from my LinkedIn data export): Connections.csv (my connections) and messages.csv (my LinkedIn message history).
-Connections.csv format: both an old-format file (with Company and Position) and a newer one (without them). Check the header yourself and trust the file over this line.
+Files attached to this message (from my LinkedIn data export): Connections.csv (my current connections), Connections_old.csv (an older export that still has Company and Position) and messages.csv (my LinkedIn message history).
+Company names come from: my older Connections file; companies I added myself. Check each file's header yourself and trust the file over this line.
 Other files attached: Recommendations_Received.csv and Recommendations_Given.csv; Endorsement_Received_Info.csv and Endorsement_Given_Info.csv; Invitations.csv; Positions.csv and Education.csv (my own history); Job Applications.csv and Saved Jobs.csv; Company Follows.csv; Address book export (LinkedIn, Google or Outlook); My list of who works where
 Role or function I'm targeting: [role or function you want]
 
@@ -269,25 +269,29 @@ Cross-reference my attached LinkedIn Connections.csv against this list of target
 People I looked up on LinkedIn myself (Company | Name | Title | degree | mutual connection; later fields may be missing):
 * [Company | Name | Title | 1st or 2nd | mutual connection]
 
-Background you need: on December 20, 2026 LinkedIn removed Company, Position and Email Address from the Connections export. A new-format file can't say where anyone works, so the employer has to come from other evidence.
+Background you need: LinkedIn's current Connections export lists only names, profile URLs and connection dates. It can't say where anyone works, so the employer has to come from other evidence.
 
 Reading the files (use code for all of this; don't read large files by eye):
-- Connections.csv usually starts with a few "Notes:" lines before the real header row. Old header: First Name, Last Name, URL, Email Address, Company, Position, Connected On. New header: First Name, Last Name, URL, Connected On. Column names vary slightly between exports; match them by meaning.
-- Join the two Connections files on profile URL (lowercase, drop any trailing slash or query string). Take Company and Position from the old file, and keep people who appear in only one file.
+- A Connections file usually starts with a few "Notes:" lines before the real header row. Current LinkedIn header: First Name, Last Name, URL, Connected On. Older header: First Name, Last Name, URL, Email Address, Company, Position, Connected On. Column names vary slightly between exports; match them by meaning.
+- Some rows have a connection date but no name or profile URL. Skip them, and say how many in the note below the Summary table.
+- I may have added Company and Position columns to my current Connections.csv by hand. A file with a Company column but no Email Address column is one I filled in. Most rows will be blank: blank means I haven't looked that person up, not that they have no employer.
+- Tell the two Connections files apart by header, not file name: the older export has an Email Address column. If I attached only the older one, use it by itself.
+- Join the two Connections files on profile URL (lowercase, drop any trailing slash or query string). If a URL has no match, people sometimes change theirs, so try the same full name plus the same Connected On date, and say so in Match Note. Keep the current file's name and URL, and take Company and Position from the older file.
+- Someone found only in the older file may no longer be a connection. Keep them in Contact Matches, write "Not in current export: may no longer be a connection" in Match Note, don't give them the 1st-degree warmth point, and leave them out of Outreach Msg. This doesn't apply if the older file is the only one attached.
 - messages.csv has one row per message (CONVERSATION ID, CONVERSATION TITLE, FROM, SENDER PROFILE URL, TO, RECIPIENT PROFILE URLS, DATE, SUBJECT, CONTENT, FOLDER). RECIPIENT PROFILE URLS can hold several comma-separated URLs (group conversations).
 - For the other files, read the header row and match columns by meaning. If a file is missing or empty, note it and carry on.
 - Join people on profile URL wherever both files have one. Fall back to full name only when the name is unique in Connections.csv, and say so in Match Note.
 
 Working out where each person works — use the best evidence available, in this order:
-1. the people I listed above and my attached list of who works where. I checked these myself. High confidence.
-2. Company and Position in an old-format Connections.csv. High for a plain match, Medium for a clear variant. Evidence date = the latest "Connected On" date in that file, unless the file name gives an export date.
+1. My own entries: the people I listed above; Company and Position values I added to my current Connections.csv; my attached list of who works where. I checked these myself, so they win over every other source. High confidence. Evidence date = today, unless I gave one.
+2. Company and Position in the older Connections file. High for a plain match, Medium for a clear variant. Evidence date = the latest "Connected On" date in that file, unless the file name gives an export date.
 3. company or title in the recommendations files, or company or title in my address book. Medium at most, because it may be out of date.
 4. The person's own words in a message or an invitation note, such as a signature or "I lead HR operations at Acme". Low if older than 12 months, otherwise Medium. Quote the few words you relied on in Match Note. A message that only mentions a company is not evidence that the sender works there.
 Never infer an employer from a name, a profile URL or your own memory, and don't look individuals up on the web for this task. If nothing shows where someone works, leave them unplaced.
 
 Matching rules:
 - Match each target company including clear variants (subsidiary, regional entity, former name, common abbreviation, parent company). Match short names like "EY", "ABB" or "IBM" as whole words only.
-- Current or Former: Former only when the evidence says so (for example "Ex EY" or "Retired"). If the evidence is more than 12 months old, write "Current (verify)".
+- Current or Former: Former only when the evidence says so (for example "Ex EY" or "Retired"). If the evidence is more than 6 months old, write "Current (verify)".
 - Match Confidence: High (evidence names the target or a regional entity), Medium (clear variant, former employee, or a second-hand source), Low (plausible but uncertain).
 - Only use what's in the files and list I gave you. Don't fabricate a contact.
 
