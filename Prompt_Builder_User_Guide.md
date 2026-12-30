@@ -9,7 +9,7 @@ User Guide
 **Live Tool:** [https://tjackson8817.github.io/Target-Company-Prompt-Builder/](https://tjackson8817.github.io/Target-Company-Prompt-Builder/)
 
 Created By: Tom Jackson
-Updated: December 28, 2026 — v6.1 (Section 3: simpler choice of where company names come from)
+Updated: December 30, 2026 — v6.2 (Section 3: upload your own contact data)
 
 ## About This Tool & Cross-Platform Compatibility
 
@@ -33,6 +33,10 @@ None of this means a prompt is broken elsewhere — it just means results, forma
 
 However you run it, the goal of this tool stays the same: make it easy to enter your key target-company attributes — a company you know, an industry, a NAICS code, your purpose — and generate a clear, complete prompt that's easy for you to read, edit, and adapt before you run it anywhere.
 
+### What Changed in v6.2
+
+- **Section 3 now has three ways to supply company names, all optional.** Use your OLD LinkedIn data (downloaded before 12-28-2026), add Company names yourself (Manual), or upload your own contact data. You can combine them. Your current Connections.csv is no longer required. See Section 20.
+
 ### What Changed in v6.1
 
 - **Section 3 asks one simpler question: where will company names come from?** Tick that you have an older Connections file, that you'll add company names yourself, or both. It also handles changed profile links, flags people who may no longer be connections, skips blank rows, and marks job information older than 6 months as "Current (verify)". See Section 20.
@@ -42,7 +46,7 @@ However you run it, the goal of this tool stays the same: make it easy to enter 
 - **New: Government & NAICS Sources.** A card under Shared Inputs that looks up NAICS codes, pulls real company names from USAspending.gov, and lists free company databases you can download and attach. It feeds both Section 1 and Section 2. See Section 5 of this guide.
 - **Section 1 and Section 2 now use the same discovery method, word for word.** Section 2 is Section 1's discovery step on its own, without the deep research.
 - **Three new tracker columns:** Found Via, Government & Filing Data, and Layoff Check.
-- **Section 3 rebuilt for LinkedIn's export change.** Since December 20, 2026, Connections.csv no longer includes company, job title or email. Section 3 now works out employers from other evidence, scores how warm each contact is, and tells you who to look up next. See Section 20.
+- **Section 3 rebuilt for LinkedIn's export change.** Since 12-28-2026, Connections.csv no longer includes company, job title or email. Section 3 now works out employers from other evidence, scores how warm each contact is, and tells you who to look up next. See Section 20.
 - **Section 4 searches harder and checks more.** It learns each company's own name for the team, covers hiring managers, recruiters and peers, and records how recent the evidence is. See Section 21.
 - **Outreach tabs match Outreach Message Builder.** The Outreach Contacts tab (Section 1) and the Outreach Msg tabs (Sections 3 and 4) all put Company, Contact Name, Title in columns A-C.
 
@@ -232,7 +236,7 @@ Each section's output panel updates instantly as you type — there's no "Genera
 | "No current codes use that wording" | Use official wording, such as "engineering services", or type part of a code, such as 5415 |
 | Pull companies finds nothing | Use fewer or broader keywords, a 4-digit code, or no state |
 | USAspending.gov didn't answer | Wait a minute and try again. The prompts work without it |
-| Section 3 can't place most of my connections | Expected if the only file you attach is a current LinkedIn export, because it has no company names. Attach an older Connections file, add company names yourself, or fill in the Unplaced Connections tab |
+| Section 3 can't place most of my connections | Expected if the only file you attach is a current LinkedIn export, because it has no company names. Use your OLD LinkedIn data, add Company names yourself, or upload your own contact data |
 | Section 3 shows "Never messaged" for someone I've messaged | Messages sent after your export date aren't in the file. Request a fresh export and re-run |
 | Tiering didn't apply even though the checkbox says Yes | Check Discovery scope — tiering only activates in "Find new companies" mode (Section 8) |
 | Output rows feel thin/generic | If tiering is active, check whether a company landed in Tier 2 — that tab is basic-info-only by design, not a research shortfall |
@@ -316,20 +320,22 @@ If the named 10-K individual also appears in the company's proxy statement (DEF 
 
 **What it does:** finds who you know at each target company, scores how warm each relationship is, and tells you who to contact first.
 
-**Why it needs more than one file.** LinkedIn's Connections export lists names, profile links and connection dates. It no longer includes company, job title or email, so the company names have to come from somewhere else.
+**LinkedIn changed its data file.** Since 12-28-2026, the Connections file you download no longer includes your contacts' company names, job titles or email addresses. It lists only names, profile links and connection dates, so the company names have to come from somewhere else. If you have a file from before 12-28-2026, keep it.
 
 ### Where will company names come from?
 
+Every option is optional. Use any one, or combine them.
+
 | You have | Do this |
 |---|---|
-| An older Connections file with a Company column | Tick the first box. Rename it `Connections_old.csv` and attach it with your current file. Claude matches them by profile link. This is the easiest and most complete option |
-| Only a current file | Tick "I'll add company names myself." Add Company and Position columns to the file, or type people into the page |
-| An older file, plus people to add or correct | Tick both. Your own entries win over the older file |
-| Only an older file | Tick the first box and attach it by itself. Jobs in it are only as current as the file |
+| OLD LinkedIn data (downloaded before 12-28-2026) | Tick "Use my OLD LinkedIn data." Rename the file `Connections_old.csv` and attach it. If you also have a current file, attach both and Claude matches them by profile link |
+| No file with company names | Tick "Add Company names myself (Manual)." Type people into the page, or add Company and Position columns to your current Connections.csv |
+| More than one of these | Tick every box that applies. If they disagree, names you add yourself win, then your own contact data, then your OLD LinkedIn data. An OLD LinkedIn file with a later date than your own contact data wins over it |
+| Your own contact data (a spreadsheet, CRM export, or Google or Outlook contacts) | Tick "Upload my own contact data" and attach the .csv or .xlsx file. It needs each person's name and company. Job title, profile link and a date help |
 
-### Adding company names yourself
+### Adding Company names yourself (Manual)
 
-- Tick **I'll add company names myself** and enter your target companies. Three LinkedIn links appear for each: **People I know**, **One step away** and **Recruiters**.
+- Tick **Add Company names myself (Manual)** and enter your target companies. Three LinkedIn links appear for each: **People I know**, **One step away** and **Recruiters**.
 - Click one, then set LinkedIn's **Current companies** filter. Without it, results include people who only mention the company.
 - Record the people you find, either in the file or on the page. In the file, add columns named **Company** and **Position** to your current Connections.csv. On the page, use **People you found**, one per line: `Company | Name | Title | 1st or 2nd | mutual connection`.
 - Don't try to fill in everyone. Only people at your target companies matter, and blank rows are fine.
@@ -347,8 +353,7 @@ If the named 10-K individual also appears in the company's proxy statement (DEF 
 | Positions.csv, Education.csv | Your own history, to spot former colleagues and classmates |
 | Job Applications.csv, Saved Jobs.csv | Target companies you've already applied to |
 | Company Follows.csv | Target companies you follow |
-| Address book export | Often has company and title |
-| Your own list of who works where | Highest confidence, because you checked it |
+| Contacts.csv, ImportedContacts.csv | The address book you synced to LinkedIn, if you ever did. May include company and title |
 
 These come in LinkedIn's larger archive (Me → Settings & Privacy → Data privacy → Get a copy of your data). Your archive may not have every file.
 
@@ -362,7 +367,7 @@ These come in LinkedIn's larger archive (Me → Settings & Privacy → Data priv
 | Target Connections | Message history and status for each match (needs messages) |
 | Messages | The full conversations (needs messages) |
 | Intro Paths | Who could introduce you to whom (needs 2nd-degree people) |
-| Unplaced Connections | Your warmest connections with no known employer. Fill in Company and Title, and attach the file next time |
+| Unplaced Connections | Your warmest connections with no known employer. Fill in Company and Title, then attach it next time under "Upload my own contact data" |
 | Next Searches | LinkedIn search links, thinnest coverage first |
 
 In Target Connections, orange rows are your move and yellow rows are waiting on them. Start with orange.
@@ -372,11 +377,11 @@ In Target Connections, orange rows are your move and yellow rows are waiting on 
 **Limits**
 
 - "Current (verify)" means the job information is more than 6 months old. Check the profile before you write.
-- "May no longer be a connection" means the person is in your older file but not your current one. They're left off the Outreach Msg tab.
+- "May no longer be a connection" means the person is in your OLD LinkedIn data but not your current file. They're left off the Outreach Msg tab.
 - A message that only mentions a company is not treated as proof that the sender works there.
 - The warmth score measures your relationship, not how senior or useful the person is.
 - The Messages tab copies your private conversations. Treat the workbook as personal, or choose "Connections only."
-- The sample Section 3 workbook in the repo was made with v5 and an older export, so it doesn't show the new tabs.
+- The sample Section 3 workbook in the repo was made with v5 and an OLD LinkedIn file (before 12-28-2026), so it doesn't show the new tabs.
 
 ## 21. Section 4 — Department Contact Finder
 

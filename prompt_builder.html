@@ -154,14 +154,13 @@
     .card{padding:16px 14px;}
     .radio-row{gap:12px;}
   }
-  /* LinkedIn export change notice (Nov 2026) */
 </style>
 </head>
 <body>
 
 <header>
   <h1>Target Company Research Prompt Builder</h1>
-  <p>Fill in what you know once — Section 1 builds the detailed company pull (full research tracker), Section 2 builds an optional wide-net bulk pull, Section 3 maps your target companies to people you know on LinkedIn, Section 4 finds named department contacts via web search. v6.1</p>
+  <p>Fill in what you know once — Section 1 builds the detailed company pull (full research tracker), Section 2 builds an optional wide-net bulk pull, Section 3 maps your target companies to people you know on LinkedIn, Section 4 finds named department contacts via web search. v6.2</p>
 </header>
 
 
@@ -494,7 +493,7 @@
   <div class="col">
     <div class="card">
       <h2>Section 3 (optional) — LinkedIn Contact Enrichment</h2>
-      <p class="hint" style="font-size:13px;margin:0 0 16px;">Finds who you know at each target company and who to contact first. LinkedIn's Connections file lists names, profile links and connection dates, but not where people work, so tell Claude below where the company names will come from.</p>
+      <p class="hint" style="font-size:13px;margin:0 0 16px;">Finds who you know at each target company and who to contact first. LinkedIn's Connections file no longer says where people work, so choose below where the company names will come from.</p>
       <div class="field">
         <label for="enrichCompanies">Your target companies (one per line)</label>
         <textarea id="enrichCompanies" rows="6" placeholder="Paste the Company column from your tracker, or type company names, one per line — 25 or fewer works best"></textarea>
@@ -506,16 +505,16 @@
         <p class="hint">Lets Claude flag which contacts are closest to the job you want, and which are recruiters.</p>
       </div>
       <div class="field">
-        <label>Where will company names come from?</label>
-        <p class="hint" style="margin-bottom:8px;">Always attach your current Connections.csv. Then tick any that apply:</p>
+        <label>Where will company names come from? <span class="tag">all optional</span></label>
+        <p class="hint" style="margin-bottom:8px;">Use any one, or combine them. Attach the files to your Claude chat along with the prompt. If you also have a current Connections.csv (12-28-2026 or later), attach it too: it shows who you're connected to today, but has no company names.</p>
         <div class="src-opt">
-          <label class="check-opt"><input type="checkbox" id="srcOld"> <span><b>I have an older Connections file with a Company column.</b> The easiest and most complete option. Attach it too, and Claude matches the two files by profile link.</span></label>
+          <label class="check-opt"><input type="checkbox" id="srcOld"> <span><b>Use my OLD LinkedIn data (downloaded before 12-28-2026)</b> <span class="tag">optional</span> Only the old Connections file includes company names and job titles.</span></label>
           <div class="src-more" id="srcOldMore" hidden>
-            <p class="hint">LinkedIn gives both files the same name, so rename this one <b>Connections_old.csv</b>. Not sure it's the right one? Open it and look for a Company column. If it's the only file you have, attach it by itself.</p>
+            <p class="hint">Rename it <b>Connections_old.csv</b>, because LinkedIn gives old and new files the same name. Not sure which you have? Open it and look for a Company column. It works by itself or with any other file here.</p>
           </div>
         </div>
         <div class="src-opt">
-          <label class="check-opt"><input type="checkbox" id="srcManual"> <span><b>I'll add company names myself</b> <span class="tag">optional, manual</span> Works on its own, or to fill gaps in an older file.</span></label>
+          <label class="check-opt"><input type="checkbox" id="srcManual"> <span><b>Add Company names myself (Manual)</b> <span class="tag">optional</span> Look people up on LinkedIn and record where they work. Works on its own, or to fill gaps in a file.</span></label>
           <div class="src-more" id="srcManualMore" hidden>
             <p class="hint" style="margin-bottom:10px;"><b>1. See who you know at each company.</b> These links open LinkedIn searches in your own account. The search matches the company name anywhere on a profile, so set LinkedIn's <b>Current companies</b> filter to narrow it.</p>
             <div id="enrichLinks" class="link-grid"><span class="hint">Add target companies above to see links here.</span></div>
@@ -529,7 +528,14 @@
             <p class="hint">Company and name are enough. For 2nd-degree people, add the mutual connection who could introduce you.</p>
           </div>
         </div>
-        <p class="src-warn" id="enrichSourceWarn" role="status" hidden><b>No source of company names yet.</b> Your current LinkedIn file doesn't say where anyone works, so expect few or no matches. Tick one of the boxes above, or attach a list of who works where below.</p>
+        <div class="src-opt">
+          <label class="check-opt"><input type="checkbox" id="srcOwn"> <span><b>Upload my own contact data</b> <span class="tag">optional</span> A spreadsheet, CRM export, or Google or Outlook contacts. Works on its own, or together with your OLD LinkedIn data.</span></label>
+          <div class="src-more" id="srcOwnMore" hidden>
+            <p class="hint"><b>Required:</b> each person's name and company. <b>Helpful if you have them:</b> job title, LinkedIn profile link, and the date you last updated the entry. Column names and order don't matter. Use a .csv or .xlsx file, and attach it to your Claude chat along with the prompt.</p>
+            <p class="hint">Ran this section before? The <b>Unplaced Connections</b> tab with companies filled in works here too.</p>
+          </div>
+        </div>
+        <p class="src-warn" id="enrichSourceWarn" role="status" hidden><b>No source of company names yet.</b> A current LinkedIn file doesn't say where anyone works, so expect few or no matches. Tick at least one of the boxes above.</p>
       </div>
       <div class="field">
         <label>Will you attach your messages?</label>
@@ -541,15 +547,14 @@
       </div>
       <div class="field">
         <label>Other files you'll attach <span class="tag">optional</span></label>
-        <p class="hint" style="margin-bottom:8px;">All but the last two are in the same LinkedIn archive (choose the larger one). Your archive may not have every file.</p>
+        <p class="hint" style="margin-bottom:8px;">These all come from your LinkedIn archive (choose the larger one). Your archive may not have every file.</p>
         <label class="check-opt"><input type="checkbox" id="exRecs"> <span><b>Recommendations_Received.csv</b> and <b>Recommendations_Given.csv</b>: your strongest allies.</span></label>
         <label class="check-opt"><input type="checkbox" id="exEndorse"> <span><b>Endorsement_Received_Info.csv</b> and <b>Endorsement_Given_Info.csv</b>: people who vouched for your skills, and you for theirs.</span></label>
         <label class="check-opt"><input type="checkbox" id="exInvites"> <span><b>Invitations.csv</b>: who invited whom, and any personal note.</span></label>
         <label class="check-opt"><input type="checkbox" id="exHistory"> <span><b>Positions.csv</b> and <b>Education.csv</b>: your own work and school history, to spot likely former colleagues and classmates.</span></label>
         <label class="check-opt"><input type="checkbox" id="exJobs"> <span><b>Job Applications.csv</b> and <b>Saved Jobs.csv</b>: target companies you've already applied to.</span></label>
         <label class="check-opt"><input type="checkbox" id="exFollows"> <span><b>Company Follows.csv</b>: target companies you already follow.</span></label>
-        <label class="check-opt"><input type="checkbox" id="exContacts"> <span><b>An address book export</b> (LinkedIn's Contacts.csv or ImportedContacts.csv, or one from Google or Outlook): often has company and title.</span></label>
-        <label class="check-opt"><input type="checkbox" id="exLookup"> <span><b>A list of who works where</b>: the "Unplaced Connections" tab from an earlier run with companies filled in, or any sheet with name, company and title.</span></label>
+        <label class="check-opt"><input type="checkbox" id="exContacts"> <span><b>Contacts.csv</b> or <b>ImportedContacts.csv</b>: the address book you synced to LinkedIn, if you ever did. May include company and title.</span></label>
       </div>
       <div class="btn-row">
         <button class="btn-primary" id="copyEnrichBtn">Copy prompt</button>
@@ -562,7 +567,8 @@
 
       <div style="margin-top:20px;padding:14px 16px;background:#fcfdfe;border:1px solid var(--border);border-radius:8px;">
         <p class="hint" style="font-size:13px;color:var(--text);margin-top:0;"><strong>NOTE:</strong></p>
-        <p class="hint" style="font-size:13px;color:var(--text);"><strong>Steps to export your LinkedIn data (connections and messages):</strong></p>
+        <p class="src-warn" style="margin:0 0 14px;"><b>LinkedIn changed its data file.</b> Since 12-28-2026, the Connections file you download no longer includes your contacts' <b>company names</b>, <b>job titles</b> or <b>email addresses</b>. It lists only names, profile links and connection dates. To match people to your target companies, use one or more of the three options above. If you have a file from before 12-28-2026, keep it: you can't download that information again.</p>
+        <p class="hint" style="font-size:13px;color:var(--text);"><strong>Steps to export your current LinkedIn data (names, profile links, connection dates and messages):</strong></p>
         <ul class="hint" style="font-size:13px;color:var(--text);margin:0 0 12px 18px;padding:0;line-height:1.6;">
           <li>Log into desktop LinkedIn.</li>
           <li>Click your <strong>Me</strong> icon at the top of the page.</li>
@@ -579,10 +585,10 @@
           <li><strong>Outreach Msg</strong> — Company, Contact Name, Title in columns A-C, ready to paste into Outreach Message Builder, warmest first.</li>
           <li><strong>Target Connections</strong> and <strong>Messages</strong> <em>(with messages)</em> — message history and status for each match. Orange rows mean it's your move; yellow rows are waiting on them.</li>
           <li><strong>Intro Paths</strong> <em>(if you listed 2nd-degree people)</em> — who could introduce you to whom.</li>
-          <li><strong>Unplaced Connections</strong> — your warmest connections whose employer isn't known, with profile links. Fill in Company and Title for the ones you care about and attach the file next time.</li>
+          <li><strong>Unplaced Connections</strong> — your warmest connections whose employer isn't known, with profile links. Fill in Company and Title for the ones you care about, then attach it next time under <strong>Upload my own contact data</strong>.</li>
           <li><strong>Next Searches</strong> — ready-made LinkedIn search links for every target company, thinnest coverage first.</li>
         </ul>
-        <p class="hint" style="font-size:13px;color:var(--text);margin-bottom:0;">A company with no match is listed as "No match found", never dropped. Job information from an older file is only as current as that file, so check a profile before you write. The workbook can contain private messages, so treat it as personal.</p>
+        <p class="hint" style="font-size:13px;color:var(--text);margin-bottom:0;">A company with no match is listed as "No match found", never dropped. Job information from your OLD LinkedIn data or your own file is only as current as that file, so check a profile before you write. The workbook can contain private messages, so treat it as personal.</p>
       </div>
     </div>
   </div>
@@ -1263,11 +1269,11 @@ const ENRICH_FILES = [
   { id:'exHistory', name:'Positions.csv and Education.csv (my own history)' },
   { id:'exJobs', name:'Job Applications.csv and Saved Jobs.csv' },
   { id:'exFollows', name:'Company Follows.csv' },
-  { id:'exContacts', name:'Address book export (LinkedIn, Google or Outlook)' },
-  { id:'exLookup', name:'My list of who works where' },
+  { id:'exContacts', name:'Contacts.csv or ImportedContacts.csv (address book synced to LinkedIn)' },
 ];
 const SRC_OLD_TEXT = 'my older Connections file';
 const SRC_MANUAL_TEXT = 'companies I added myself';
+const SRC_OWN_TEXT = 'my own contacts file';
 function enrichList(){ return val('enrichCompanies').split('\n').map(s => s.trim()).filter(Boolean); }
 function peopleSearchUrl(q, degree){
   return `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(q)}&network=${encodeURIComponent('["' + degree + '"]')}&origin=FACETED_SEARCH`;
@@ -1281,23 +1287,25 @@ function buildEnrichPrompt(){
   const withMsgs = radioVal('enrichFiles') !== 'connections';
   const hasOld = checked('srcOld');
   const manual = checked('srcManual');
+  const hasOwn = checked('srcOwn');
   const files = ENRICH_FILES.filter(f => checked(f.id));
   const has = id => checked(id);
   const role = val('enrichRole');
   const people = manual ? val('enrichPeople').split('\n').map(s => s.trim()).filter(Boolean) : [];
 
   let lines = [];
-  lines.push(`Please execute this task directly — match now and build the workbook, rather than describing your plan first or asking permission. If you can't read Connections.csv, say so plainly${people.length ? ', then continue with the people I listed below' : ' and stop rather than guessing at contacts'}.`);
+  lines.push(`Please execute this task directly — match now and build the workbook, rather than describing your plan first or asking permission. If you can't read any of my contact files, say so plainly${people.length ? ', then continue with the people I listed below' : ' and stop rather than guessing at contacts'}.`);
   lines.push("");
-  const oldFile = hasOld ? ', Connections_old.csv (an older export that still has Company and Position)' : '';
+  const contactFiles = ['Connections.csv (my current LinkedIn connections)', hasOld ? 'Connections_old.csv (my LinkedIn connections downloaded before 12-28-2026, which still has Company and Position)' : '', hasOwn ? 'my own contacts file (not from LinkedIn; at least a name and company for each person)' : ''].filter(Boolean);
+  lines.push(`Contact files: ${contactFiles.join('; ')}. ${contactFiles.length > 1 ? "Each one is optional, so use whichever are attached and don't stop because one is missing." : "This file is optional if I've given you people another way."}`);
   lines.push(withMsgs
-    ? `Files attached to this message (from my LinkedIn data export): Connections.csv (my current connections)${oldFile} and messages.csv (my LinkedIn message history).`
-    : `Files attached to this message (from my LinkedIn data export): Connections.csv (my current connections)${oldFile}. I'm not attaching my messages, so skip everything that depends on message history.`);
-  lines.push(`Company names come from: ${[hasOld ? SRC_OLD_TEXT : '', manual ? SRC_MANUAL_TEXT : ''].filter(Boolean).join('; ') || 'no dedicated source'}. Check each file's header yourself and trust the file over this line.`);
+    ? `Also attached: messages.csv (my LinkedIn message history).`
+    : `I'm not attaching my messages, so skip everything that depends on message history.`);
+  lines.push(`Company names come from: ${[hasOld ? SRC_OLD_TEXT + ' (downloaded before 12-28-2026)' : '', manual ? SRC_MANUAL_TEXT : '', hasOwn ? SRC_OWN_TEXT : ''].filter(Boolean).join('; ') || 'no dedicated source'}. Check each file's header yourself and trust the file over this line.`);
   if(files.length) lines.push(`Other files attached: ${files.map(f => f.name).join('; ')}`);
   if(role) lines.push(`Role or function I'm targeting: ${role}`);
   lines.push("");
-  lines.push(`Cross-reference my attached LinkedIn Connections.csv against this list of target companies, to help me find warm introduction paths:`);
+  lines.push(`Cross-reference my contacts against this list of target companies, to help me find warm introduction paths:`);
   lines.push("");
   list.forEach(c => lines.push(`- ${c}`));
   lines.push("");
@@ -1306,27 +1314,31 @@ function buildEnrichPrompt(){
     people.forEach(p => lines.push(`* ${p}`));
     lines.push("");
   }
-  lines.push(`Background you need: LinkedIn's current Connections export lists only names, profile URLs and connection dates. It can't say where anyone works, so the employer has to come from other evidence.`);
+  lines.push(`Background you need: since 12-28-2026, LinkedIn's Connections export lists only names, profile URLs and connection dates. It has no company, job title or email, so the employer has to come from other evidence.`);
   lines.push("");
   lines.push(`Reading the files (use code for all of this; don't read large files by eye):`);
-  lines.push(`- A Connections file usually starts with a few "Notes:" lines before the real header row. Current LinkedIn header: First Name, Last Name, URL, Connected On. Older header: First Name, Last Name, URL, Email Address, Company, Position, Connected On. Column names vary slightly between exports; match them by meaning.`);
+  lines.push(`- A Connections file usually starts with a few "Notes:" lines before the real header row. Current LinkedIn header: First Name, Last Name, URL, Connected On.${hasOld ? ' Header before 12-28-2026: First Name, Last Name, URL, Email Address, Company, Position, Connected On.' : ''} Column names vary slightly between exports; match them by meaning.`);
   lines.push(`- Some rows have a connection date but no name or profile URL. Skip them, and say how many in the note below the Summary table.`);
-  if(manual) lines.push(`- I may have added Company and Position columns to my current Connections.csv by hand. A file with a Company column but no Email Address column is one I filled in. Most rows will be blank: blank means I haven't looked that person up, not that they have no employer.`);
-  if(hasOld) lines.push(`- Tell the two Connections files apart by header, not file name: the older export has an Email Address column. If I attached only the older one, use it by itself.`);
+  if(manual) lines.push(`- I may have added Company and Position columns to my current Connections.csv by hand. A LinkedIn Connections file with a Company column but no Email Address column is the one I filled in. Most rows will be blank: blank means I haven't looked that person up, not that they have no employer.`);
+  if(hasOld) lines.push(`- Tell the two Connections files apart by header, not file name: the older export has an Email Address column. If the older one is the only LinkedIn file, use it without a current one.`);
   if(hasOld) lines.push(`- Join the two Connections files on profile URL (lowercase, drop any trailing slash or query string). If a URL has no match, people sometimes change theirs, so try the same full name plus the same Connected On date, and say so in Match Note. Keep the current file's name and URL, and take Company and Position from the older file.`);
-  if(hasOld) lines.push(`- Someone found only in the older file may no longer be a connection. Keep them in Contact Matches, write "Not in current export: may no longer be a connection" in Match Note, don't give them the 1st-degree warmth point, and leave them out of Outreach Msg. This doesn't apply if the older file is the only one attached.`);
+  if(hasOld) lines.push(`- If my current Connections.csv is attached, someone found only in the older file may no longer be a connection. Keep them in Contact Matches, write "Not in current export: may no longer be a connection" in Match Note, don't give them the 1st-degree warmth point, and leave them out of Outreach Msg.${hasOwn ? ' Skip this rule for anyone who is also in my own contacts file.' : ''}`);
+  if(hasOwn) lines.push(`- My own contacts file can have any file name, layout and column names. Find the person's name (one column or first and last), company, and, if present, title, profile URL and date. It may be the "Unplaced Connections" tab from an earlier run, where I filled in Company and Title. Skip rows with no name, and treat a blank company as unknown.`);
+  if(hasOwn) lines.push(`- Merge my own contacts file with the LinkedIn files so each person appears once per target company. Match on profile URL first, then on full name if it's unique in both files. If a name isn't unique, keep the rows separate and say so in Match Note.`);
+  if(hasOwn) lines.push(`- Someone found only in my own contacts file is a real contact but may not be a LinkedIn connection. Keep them in Contact Matches and Outreach Msg, leave Profile URL blank if I didn't give one, and write "From my own contacts file" in Match Note.`);
   if(withMsgs) lines.push(`- messages.csv has one row per message (CONVERSATION ID, CONVERSATION TITLE, FROM, SENDER PROFILE URL, TO, RECIPIENT PROFILE URLS, DATE, SUBJECT, CONTENT, FOLDER). RECIPIENT PROFILE URLS can hold several comma-separated URLs (group conversations).`);
   if(files.length) lines.push(`- For the other files, read the header row and match columns by meaning. If a file is missing or empty, note it and carry on.`);
-  lines.push(`- Join people on profile URL wherever both files have one. Fall back to full name only when the name is unique in Connections.csv, and say so in Match Note.`);
+  lines.push(`- Join people on profile URL wherever both files have one. Fall back to full name only when the name is unique in the files you're joining, and say so in Match Note.`);
   lines.push("");
   lines.push(`Working out where each person works — use the best evidence available, in this order:`);
   let r = 1;
-  const mine = [people.length ? 'the people I listed above' : '', manual ? 'Company and Position values I added to my current Connections.csv' : '', has('exLookup') ? 'my attached list of who works where' : ''].filter(Boolean);
+  const mine = [people.length ? 'the people I listed above' : '', manual ? 'Company and Position values I added to my current Connections.csv' : ''].filter(Boolean);
   if(mine.length) lines.push(`${r++}. My own entries: ${mine.join('; ')}. I checked these myself, so they win over every other source. High confidence. Evidence date = today, unless I gave one.`);
+  if(hasOwn) lines.push(`${r++}. Company and title in my own contacts file. High for a plain match, Medium for a clear variant. Evidence date = the date on that row, or one in the file name. If there's neither, write "Not dated" and use "Current (verify)".${hasOld ? ' If it disagrees with the older Connections file, use my own file unless its date is earlier, and mention the other company in Match Note.' : ''}`);
   if(hasOld) lines.push(`${r++}. Company and Position in the older Connections file. High for a plain match, Medium for a clear variant. Evidence date = the latest "Connected On" date in that file, unless the file name gives an export date.`);
-  if(has('exRecs') || has('exContacts')) lines.push(`${r++}. ${[has('exRecs') ? 'company or title in the recommendations files' : '', has('exContacts') ? 'company or title in my address book' : ''].filter(Boolean).join(', or ')}. Medium at most, because it may be out of date.`);
+  if(has('exRecs') || has('exContacts')) lines.push(`${r++}. ${[has('exRecs') ? 'company or title in the recommendations files' : '', has('exContacts') ? 'company or title in the address book I synced to LinkedIn' : ''].filter(Boolean).join(', or ')}. Medium at most, because it may be out of date.`);
   if(withMsgs || has('exInvites')) lines.push(`${r++}. The person's own words in ${[withMsgs ? 'a message' : '', has('exInvites') ? 'an invitation note' : ''].filter(Boolean).join(' or ')}, such as a signature or "I lead HR operations at Acme". Low if older than 12 months, otherwise Medium. Quote the few words you relied on in Match Note. A message that only mentions a company is not evidence that the sender works there.`);
-  if(!hasOld && !mine.length) lines.push(`I haven't given you a main source of employers, so expect few or no matches. Say so plainly in your reply, still build the workbook, and point me to Unplaced Connections and Next Searches.`);
+  if(!hasOld && !hasOwn && !mine.length) lines.push(`I haven't given you a main source of employers, so expect few or no matches. Say so plainly in your reply, still build the workbook, and point me to Unplaced Connections and Next Searches.`);
   lines.push(`Never infer an employer from a name, a profile URL or your own memory, and don't look individuals up on the web for this task. If nothing shows where someone works, leave them unplaced.`);
   lines.push("");
   lines.push(`Matching rules:`);
@@ -1341,7 +1353,7 @@ function buildEnrichPrompt(){
   if(has('exEndorse')) lines.push(`- An endorsement in either direction: +1.`);
   if(has('exHistory')) lines.push(`- Shared history: +2 if evidence shows we had the same employer or school. If we only connected while I worked somewhere, write "Connected during my time at X" in Shared History and add +1; that's a hint, not proof.`);
   if(has('exInvites')) lines.push(`- An invitation with a personal note: +1.`);
-  lines.push(`- 1st-degree connection: +1. The score measures the relationship, not how senior the person is.`);
+  lines.push(`- 1st-degree connection${hasOwn ? ' or someone in my own contacts file' : ''}: +1${hasOwn ? ' (once, even if both apply)' : ''}. The score measures the relationship, not how senior the person is.`);
   lines.push("");
   lines.push(`Build a formatted Excel workbook (.xlsx) with these tabs, in this order:`);
   lines.push("");
@@ -1355,10 +1367,10 @@ function buildEnrichPrompt(){
   lines.push("");
   lines.push(`${t++}. "Contact Matches" — columns in this order: Company, Matched Contact Name, Contact's Title, Contact's LinkedIn Profile URL, Current or Former, Match Confidence, Company as Listed in Source, Evidence Source, Evidence Date, Warmth, Warmth Reason, Role Relevance, Shared History, Match Note. Group by company in my list order, warmest first. Role Relevance is one of: Likely hiring manager, Same function, Recruiter / HR, Executive, Other, Unknown (no title)${role ? ` — judged against "${role}"` : ''}. If a target company has no match, include one row with "No match found". 2nd-degree people don't belong here; they go in Intro Paths.`);
   lines.push("");
-  lines.push(`${t++}. "Outreach Msg" — current contacts with High or Medium confidence, warmest first. Columns A-C must be exactly Company, Contact Name, Title, because I paste those three into another tool (Outreach Message Builder). Then: Warmth, ${withMsgs ? 'Message Status, ' : ''}Suggested Connection Type, Opening Angle. Suggested Connection Type is one of: "Direct — former employer / colleague", "Existing LinkedIn connection", "Referral from a mutual contact". Opening Angle is one factual line drawn from the evidence (a past conversation, a shared employer, a recommendation); leave it blank if there isn't one.`);
+  lines.push(`${t++}. "Outreach Msg" — current contacts with High or Medium confidence, warmest first. Columns A-C must be exactly Company, Contact Name, Title, because I paste those three into another tool (Outreach Message Builder). Then: Warmth, ${withMsgs ? 'Message Status, ' : ''}Suggested Connection Type, Opening Angle. Suggested Connection Type is one of: "Direct — former employer / colleague", "Existing LinkedIn connection", "Referral from a mutual contact".${hasOwn ? ' If someone is only in my own contacts file and none of these is supported, leave it blank.' : ''} Opening Angle is one factual line drawn from the evidence (a past conversation, a shared employer, a recommendation); leave it blank if there isn't one.`);
   if(withMsgs){
     lines.push("");
-    lines.push(`${t++}. "Target Connections" — one row per matched 1st-degree contact with message history rolled up. Columns: Target Company, Name, Position, Company (as evidenced), Connected On, Profile URL, Conversations, Msgs Sent, Msgs Received, First Message, Last Message, Last From, Status, Last Message Preview (first ~300 characters), Match Note. Within each company, most recent message first. Status is exactly one of:`);
+    lines.push(`${t++}. "Target Connections" — one row per matched ${hasOwn ? 'contact' : '1st-degree contact'} with message history rolled up. Columns: Target Company, Name, Position, Company (as evidenced), Connected On, Profile URL, Conversations, Msgs Sent, Msgs Received, First Message, Last Message, Last From, Status, Last Message Preview (first ~300 characters), Match Note. Within each company, most recent message first. Status is exactly one of:`);
     lines.push(`   - "Never messaged" — no messages either way`);
     lines.push(`   - "You reached out - no reply yet" — only I have sent messages`);
     lines.push(`   - "They reached out - no reply from you" — only they have sent messages`);
@@ -1368,11 +1380,11 @@ function buildEnrichPrompt(){
     lines.push("");
     lines.push(`${t++}. "Messages" — every message from conversations that include a matched contact. Columns: Target Company, Connection, Date (UTC), Direction (Sent/Received), From, To, Conversation Title, Message, Folder, Conversation ID. Sort by company, contact, then date. Cut any Message longer than 32,000 characters.`);
     lines.push("");
-    lines.push(`Linking messages: compare each connection's URL against SENDER PROFILE URL and every URL in RECIPIENT PROFILE URLS (lowercase, no trailing slash). My own profile is the URL that appears in nearly every conversation; messages from it are Sent, everything else is Received. A group conversation counts toward every matched connection in it. If messages.csv is missing or unreadable, don't stop: skip the messaging columns and tabs, build the rest, and tell me.`);
+    lines.push(`Linking messages: compare each connection's URL against SENDER PROFILE URL and every URL in RECIPIENT PROFILE URLS (lowercase, no trailing slash).${hasOwn ? ' For a contact with no URL, match FROM and TO by full name only if that name is unique, and say so in Match Note.' : ''} My own profile is the URL that appears in nearly every conversation; messages from it are Sent, everything else is Received. A group conversation counts toward every matched connection in it. If messages.csv is missing or unreadable, don't stop: skip the messaging columns and tabs, build the rest, and tell me.`);
   }
   if(people.some(p => /\b2nd\b/i.test(p)) ){
     lines.push("");
-    lines.push(`${t++}. "Intro Paths" — one row per 2nd-degree person I listed. Columns: Target Company, Who I Want to Reach, Their Title, Mutual Connection, Mutual's Warmth, Suggested Ask. Use only mutual connections I named, and find each one in Connections.csv. If I named none, write "Open their profile to see mutual connections".`);
+    lines.push(`${t++}. "Intro Paths" — one row per 2nd-degree person I listed. Columns: Target Company, Who I Want to Reach, Their Title, Mutual Connection, Mutual's Warmth, Suggested Ask. Use only mutual connections I named, and find each one in my contact files. If I named none, write "Open their profile to see mutual connections".`);
   }
   lines.push("");
   lines.push(`${t++}. "Unplaced Connections" — connections whose employer isn't known, warmest first, up to 200. Columns: Name, Profile URL, Connected On, Warmth, Warmth Reason, Company (I fill in), Title (I fill in). Shade the last two columns light yellow. I'll look these people up and attach this tab next time, so keep the column names exactly as written. If everyone has a known employer, say so in the tab.`);
@@ -1419,7 +1431,8 @@ function enrichRender(){
   const prompt = buildEnrichPrompt();
   document.getElementById('srcOldMore').hidden = !checked('srcOld');
   document.getElementById('srcManualMore').hidden = !checked('srcManual');
-  document.getElementById('enrichSourceWarn').hidden = !list.length || checked('srcOld') || checked('srcManual') || checked('exLookup');
+  document.getElementById('srcOwnMore').hidden = !checked('srcOwn');
+  document.getElementById('enrichSourceWarn').hidden = !list.length || checked('srcOld') || checked('srcManual') || checked('srcOwn');
   renderEnrichLinks();
   if(prompt === null){
     enrichPromptTextEl.innerHTML = '<span id="enrichPlaceholder">Paste your top 25 companies from the Target Company spreadsheet above to see this prompt appear here.</span>';
@@ -1867,7 +1880,7 @@ document.getElementById('loadMainInput').addEventListener('change', (e) => {
 
 // ---- Section 3 loader ----
 function parseSection3Prompt(text){
-  if(!/Cross-reference my attached LinkedIn (contacts CSV|Connections\.csv) against this list of target companies/.test(text)){
+  if(!/Cross-reference my (contacts|attached LinkedIn (contacts CSV|Connections\.csv)) against this list of target companies/.test(text)){
     return { ok:false, reason: "Couldn't recognize this as a LinkedIn Contact Enrichment prompt from this tool." };
   }
   const marker = 'to help me find warm introduction paths:';
@@ -1890,7 +1903,9 @@ function parseSection3Prompt(text){
   const enrichRole = (text.match(/^Role or function I'm targeting: (.*)$/m) || [])[1] || '';
   const enrichPeople = (text.match(/^\* .+$/gm) || []).map(s => s.slice(2).trim()).join('\n');
   const srcManual = src !== undefined ? src.includes(SRC_MANUAL_TEXT) : !!enrichPeople;
-  return { ok:true, data: { enrichCompanies: companies.join('\n'), enrichFiles, srcOld, srcManual, other, enrichRole, enrichPeople } };
+  // Before v6.2, own contact lists and address books were ticked under "Other files"
+  const srcOwn = (src || '').includes(SRC_OWN_TEXT) || other.includes('My list of who works where') || other.includes('Address book export');
+  return { ok:true, data: { enrichCompanies: companies.join('\n'), enrichFiles, srcOld, srcManual, srcOwn, other, enrichRole, enrichPeople } };
 }
 document.getElementById('loadEnrichBtn').addEventListener('click', () => {
   document.getElementById('loadEnrichInput').click();
@@ -1911,6 +1926,7 @@ document.getElementById('loadEnrichInput').addEventListener('change', (e) => {
     if(filesRadio) filesRadio.checked = true;
     document.getElementById('srcOld').checked = result.data.srcOld;
     document.getElementById('srcManual').checked = result.data.srcManual;
+    document.getElementById('srcOwn').checked = result.data.srcOwn;
     ENRICH_FILES.forEach(f => { document.getElementById(f.id).checked = result.data.other.includes(f.name); });
     document.getElementById('enrichRole').value = result.data.enrichRole;
     document.getElementById('enrichPeople').value = result.data.enrichPeople;

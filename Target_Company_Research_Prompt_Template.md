@@ -250,43 +250,48 @@ Format the result as a clean, formatted Excel workbook with a header row, sensib
 
 ## Section 3 (separate, optional) — LinkedIn Contact Enrichment
 
-Run this after you have a shortlist, in its own chat, with Code execution and file creation on. LinkedIn's current Connections.csv doesn't include company, title or email. Company names come from an older Connections file (rename it Connections_old.csv), from Company and Position columns you add to the current file yourself, or both. The web form builds this prompt for you and adds LinkedIn search links, so use it if you can.
+Run this after you have a shortlist, in its own chat, with Code execution and file creation on. Since 12-28-2026, LinkedIn's Connections.csv no longer includes company names, job titles or email addresses. Company names can come from your OLD LinkedIn data (downloaded before 12-28-2026; rename it Connections_old.csv), from names you add yourself, from your own contact data (at least a name and company for each person), or any mix. All are optional. The web form builds this prompt for you and adds LinkedIn search links, so use it if you can.
 
 Fill in the parts in brackets, delete lines about files you aren't attaching, and attach your files to the same message.
 
 ```
-Please execute this task directly — match now and build the workbook, rather than describing your plan first or asking permission. If you can't read Connections.csv, say so plainly, then continue with the people I listed below.
+Please execute this task directly — match now and build the workbook, rather than describing your plan first or asking permission. If you can't read any of my contact files, say so plainly, then continue with the people I listed below.
 
-Files attached to this message (from my LinkedIn data export): Connections.csv (my current connections), Connections_old.csv (an older export that still has Company and Position) and messages.csv (my LinkedIn message history).
-Company names come from: my older Connections file; companies I added myself. Check each file's header yourself and trust the file over this line.
-Other files attached: Recommendations_Received.csv and Recommendations_Given.csv; Endorsement_Received_Info.csv and Endorsement_Given_Info.csv; Invitations.csv; Positions.csv and Education.csv (my own history); Job Applications.csv and Saved Jobs.csv; Company Follows.csv; Address book export (LinkedIn, Google or Outlook); My list of who works where
+Contact files: Connections.csv (my current LinkedIn connections); Connections_old.csv (my LinkedIn connections downloaded before 12-28-2026, which still has Company and Position); my own contacts file (not from LinkedIn; at least a name and company for each person). Each one is optional, so use whichever are attached and don't stop because one is missing.
+Also attached: messages.csv (my LinkedIn message history).
+Company names come from: my older Connections file (downloaded before 12-28-2026); companies I added myself; my own contacts file. Check each file's header yourself and trust the file over this line.
+Other files attached: Recommendations_Received.csv and Recommendations_Given.csv; Endorsement_Received_Info.csv and Endorsement_Given_Info.csv; Invitations.csv; Positions.csv and Education.csv (my own history); Job Applications.csv and Saved Jobs.csv; Company Follows.csv; Contacts.csv or ImportedContacts.csv (address book synced to LinkedIn)
 Role or function I'm targeting: [role or function you want]
 
-Cross-reference my attached LinkedIn Connections.csv against this list of target companies, to help me find warm introduction paths:
+Cross-reference my contacts against this list of target companies, to help me find warm introduction paths:
 
 - [target company, one per line]
 
 People I looked up on LinkedIn myself (Company | Name | Title | degree | mutual connection; later fields may be missing):
 * [Company | Name | Title | 1st or 2nd | mutual connection]
 
-Background you need: LinkedIn's current Connections export lists only names, profile URLs and connection dates. It can't say where anyone works, so the employer has to come from other evidence.
+Background you need: since 12-28-2026, LinkedIn's Connections export lists only names, profile URLs and connection dates. It has no company, job title or email, so the employer has to come from other evidence.
 
 Reading the files (use code for all of this; don't read large files by eye):
-- A Connections file usually starts with a few "Notes:" lines before the real header row. Current LinkedIn header: First Name, Last Name, URL, Connected On. Older header: First Name, Last Name, URL, Email Address, Company, Position, Connected On. Column names vary slightly between exports; match them by meaning.
+- A Connections file usually starts with a few "Notes:" lines before the real header row. Current LinkedIn header: First Name, Last Name, URL, Connected On. Header before 12-28-2026: First Name, Last Name, URL, Email Address, Company, Position, Connected On. Column names vary slightly between exports; match them by meaning.
 - Some rows have a connection date but no name or profile URL. Skip them, and say how many in the note below the Summary table.
-- I may have added Company and Position columns to my current Connections.csv by hand. A file with a Company column but no Email Address column is one I filled in. Most rows will be blank: blank means I haven't looked that person up, not that they have no employer.
-- Tell the two Connections files apart by header, not file name: the older export has an Email Address column. If I attached only the older one, use it by itself.
+- I may have added Company and Position columns to my current Connections.csv by hand. A LinkedIn Connections file with a Company column but no Email Address column is the one I filled in. Most rows will be blank: blank means I haven't looked that person up, not that they have no employer.
+- Tell the two Connections files apart by header, not file name: the older export has an Email Address column. If the older one is the only LinkedIn file, use it without a current one.
 - Join the two Connections files on profile URL (lowercase, drop any trailing slash or query string). If a URL has no match, people sometimes change theirs, so try the same full name plus the same Connected On date, and say so in Match Note. Keep the current file's name and URL, and take Company and Position from the older file.
-- Someone found only in the older file may no longer be a connection. Keep them in Contact Matches, write "Not in current export: may no longer be a connection" in Match Note, don't give them the 1st-degree warmth point, and leave them out of Outreach Msg. This doesn't apply if the older file is the only one attached.
+- If my current Connections.csv is attached, someone found only in the older file may no longer be a connection. Keep them in Contact Matches, write "Not in current export: may no longer be a connection" in Match Note, don't give them the 1st-degree warmth point, and leave them out of Outreach Msg. Skip this rule for anyone who is also in my own contacts file.
+- My own contacts file can have any file name, layout and column names. Find the person's name (one column or first and last), company, and, if present, title, profile URL and date. It may be the "Unplaced Connections" tab from an earlier run, where I filled in Company and Title. Skip rows with no name, and treat a blank company as unknown.
+- Merge my own contacts file with the LinkedIn files so each person appears once per target company. Match on profile URL first, then on full name if it's unique in both files. If a name isn't unique, keep the rows separate and say so in Match Note.
+- Someone found only in my own contacts file is a real contact but may not be a LinkedIn connection. Keep them in Contact Matches and Outreach Msg, leave Profile URL blank if I didn't give one, and write "From my own contacts file" in Match Note.
 - messages.csv has one row per message (CONVERSATION ID, CONVERSATION TITLE, FROM, SENDER PROFILE URL, TO, RECIPIENT PROFILE URLS, DATE, SUBJECT, CONTENT, FOLDER). RECIPIENT PROFILE URLS can hold several comma-separated URLs (group conversations).
 - For the other files, read the header row and match columns by meaning. If a file is missing or empty, note it and carry on.
-- Join people on profile URL wherever both files have one. Fall back to full name only when the name is unique in Connections.csv, and say so in Match Note.
+- Join people on profile URL wherever both files have one. Fall back to full name only when the name is unique in the files you're joining, and say so in Match Note.
 
 Working out where each person works — use the best evidence available, in this order:
-1. My own entries: the people I listed above; Company and Position values I added to my current Connections.csv; my attached list of who works where. I checked these myself, so they win over every other source. High confidence. Evidence date = today, unless I gave one.
-2. Company and Position in the older Connections file. High for a plain match, Medium for a clear variant. Evidence date = the latest "Connected On" date in that file, unless the file name gives an export date.
-3. company or title in the recommendations files, or company or title in my address book. Medium at most, because it may be out of date.
-4. The person's own words in a message or an invitation note, such as a signature or "I lead HR operations at Acme". Low if older than 12 months, otherwise Medium. Quote the few words you relied on in Match Note. A message that only mentions a company is not evidence that the sender works there.
+1. My own entries: the people I listed above; Company and Position values I added to my current Connections.csv. I checked these myself, so they win over every other source. High confidence. Evidence date = today, unless I gave one.
+2. Company and title in my own contacts file. High for a plain match, Medium for a clear variant. Evidence date = the date on that row, or one in the file name. If there's neither, write "Not dated" and use "Current (verify)". If it disagrees with the older Connections file, use my own file unless its date is earlier, and mention the other company in Match Note.
+3. Company and Position in the older Connections file. High for a plain match, Medium for a clear variant. Evidence date = the latest "Connected On" date in that file, unless the file name gives an export date.
+4. company or title in the recommendations files, or company or title in the address book I synced to LinkedIn. Medium at most, because it may be out of date.
+5. The person's own words in a message or an invitation note, such as a signature or "I lead HR operations at Acme". Low if older than 12 months, otherwise Medium. Quote the few words you relied on in Match Note. A message that only mentions a company is not evidence that the sender works there.
 Never infer an employer from a name, a profile URL or your own memory, and don't look individuals up on the web for this task. If nothing shows where someone works, leave them unplaced.
 
 Matching rules:
@@ -301,7 +306,7 @@ Warmth score (0-10, for each matched contact), so I know who to contact first. A
 - An endorsement in either direction: +1.
 - Shared history: +2 if evidence shows we had the same employer or school. If we only connected while I worked somewhere, write "Connected during my time at X" in Shared History and add +1; that's a hint, not proof.
 - An invitation with a personal note: +1.
-- 1st-degree connection: +1. The score measures the relationship, not how senior the person is.
+- 1st-degree connection or someone in my own contacts file: +1 (once, even if both apply). The score measures the relationship, not how senior the person is.
 
 Build a formatted Excel workbook (.xlsx) with these tabs, in this order:
 
@@ -309,9 +314,9 @@ Build a formatted Excel workbook (.xlsx) with these tabs, in this order:
 
 2. "Contact Matches" — columns in this order: Company, Matched Contact Name, Contact's Title, Contact's LinkedIn Profile URL, Current or Former, Match Confidence, Company as Listed in Source, Evidence Source, Evidence Date, Warmth, Warmth Reason, Role Relevance, Shared History, Match Note. Group by company in my list order, warmest first. Role Relevance is one of: Likely hiring manager, Same function, Recruiter / HR, Executive, Other, Unknown (no title) — judged against "[role or function you want]". If a target company has no match, include one row with "No match found". 2nd-degree people don't belong here; they go in Intro Paths.
 
-3. "Outreach Msg" — current contacts with High or Medium confidence, warmest first. Columns A-C must be exactly Company, Contact Name, Title, because I paste those three into another tool (Outreach Message Builder). Then: Warmth, Message Status, Suggested Connection Type, Opening Angle. Suggested Connection Type is one of: "Direct — former employer / colleague", "Existing LinkedIn connection", "Referral from a mutual contact". Opening Angle is one factual line drawn from the evidence (a past conversation, a shared employer, a recommendation); leave it blank if there isn't one.
+3. "Outreach Msg" — current contacts with High or Medium confidence, warmest first. Columns A-C must be exactly Company, Contact Name, Title, because I paste those three into another tool (Outreach Message Builder). Then: Warmth, Message Status, Suggested Connection Type, Opening Angle. Suggested Connection Type is one of: "Direct — former employer / colleague", "Existing LinkedIn connection", "Referral from a mutual contact". If someone is only in my own contacts file and none of these is supported, leave it blank. Opening Angle is one factual line drawn from the evidence (a past conversation, a shared employer, a recommendation); leave it blank if there isn't one.
 
-4. "Target Connections" — one row per matched 1st-degree contact with message history rolled up. Columns: Target Company, Name, Position, Company (as evidenced), Connected On, Profile URL, Conversations, Msgs Sent, Msgs Received, First Message, Last Message, Last From, Status, Last Message Preview (first ~300 characters), Match Note. Within each company, most recent message first. Status is exactly one of:
+4. "Target Connections" — one row per matched contact with message history rolled up. Columns: Target Company, Name, Position, Company (as evidenced), Connected On, Profile URL, Conversations, Msgs Sent, Msgs Received, First Message, Last Message, Last From, Status, Last Message Preview (first ~300 characters), Match Note. Within each company, most recent message first. Status is exactly one of:
    - "Never messaged" — no messages either way
    - "You reached out - no reply yet" — only I have sent messages
    - "They reached out - no reply from you" — only they have sent messages
@@ -321,9 +326,9 @@ Build a formatted Excel workbook (.xlsx) with these tabs, in this order:
 
 5. "Messages" — every message from conversations that include a matched contact. Columns: Target Company, Connection, Date (UTC), Direction (Sent/Received), From, To, Conversation Title, Message, Folder, Conversation ID. Sort by company, contact, then date. Cut any Message longer than 32,000 characters.
 
-Linking messages: compare each connection's URL against SENDER PROFILE URL and every URL in RECIPIENT PROFILE URLS (lowercase, no trailing slash). My own profile is the URL that appears in nearly every conversation; messages from it are Sent, everything else is Received. A group conversation counts toward every matched connection in it. If messages.csv is missing or unreadable, don't stop: skip the messaging columns and tabs, build the rest, and tell me.
+Linking messages: compare each connection's URL against SENDER PROFILE URL and every URL in RECIPIENT PROFILE URLS (lowercase, no trailing slash). For a contact with no URL, match FROM and TO by full name only if that name is unique, and say so in Match Note. My own profile is the URL that appears in nearly every conversation; messages from it are Sent, everything else is Received. A group conversation counts toward every matched connection in it. If messages.csv is missing or unreadable, don't stop: skip the messaging columns and tabs, build the rest, and tell me.
 
-6. "Intro Paths" — one row per 2nd-degree person I listed. Columns: Target Company, Who I Want to Reach, Their Title, Mutual Connection, Mutual's Warmth, Suggested Ask. Use only mutual connections I named, and find each one in Connections.csv. If I named none, write "Open their profile to see mutual connections".
+6. "Intro Paths" — one row per 2nd-degree person I listed. Columns: Target Company, Who I Want to Reach, Their Title, Mutual Connection, Mutual's Warmth, Suggested Ask. Use only mutual connections I named, and find each one in my contact files. If I named none, write "Open their profile to see mutual connections".
 
 7. "Unplaced Connections" — connections whose employer isn't known, warmest first, up to 200. Columns: Name, Profile URL, Connected On, Warmth, Warmth Reason, Company (I fill in), Title (I fill in). Shade the last two columns light yellow. I'll look these people up and attach this tab next time, so keep the column names exactly as written. If everyone has a known employer, say so in the tab.
 
